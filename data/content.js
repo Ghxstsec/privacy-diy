@@ -1,5 +1,13 @@
-/* Textos editoriales que no son tablas. Se inyectan en el HTML al cargar. */
-window.CONTENT = {
+/* Textos editoriales en español. Las traducciones viven en data/i18n/content-<lang>.js
+ * como window.CONTENT.<lang> = { ...mismas claves... }. */
+window.CONTENT = window.CONTENT || {};
+window.CONTENT.es = {
+  quantExplainer: `
+    <p>Cuantizar es guardar cada peso del modelo con menos bits. Un modelo de 32B en FP16 ocupa ~64 GB; en Q4_K_M, ~19 GB, con una pérdida de calidad pequeña.</p>
+    <p class="font-mono text-slate-200">Memoria ≈ params(B) × bpw ÷ 8 + KV cache + ~1 GB</p>
+    <p><strong class="text-slate-200">KV cache</strong>: la memoria que crece con el contexto. Con 32k tokens puede sumar varios GB en modelos clásicos; los híbridos (Qwen3.5+, Gemma 4, gpt-oss) gastan entre 4 y 8 veces menos. Cuantizarla a q8_0 la reduce a la mitad casi sin pérdida.</p>
+    <p><strong class="text-slate-200">Regla práctica</strong>: mejor un modelo más grande en Q4 que uno pequeño en Q8. Por debajo de ~3 bpw la calidad cae rápido, salvo en modelos muy grandes (más de 100B).</p>
+    <p><strong class="text-slate-200">Formatos</strong>: GGUF (llama.cpp, Ollama, LM Studio; CPU+GPU), EXL2/EXL3 (sólo GPU NVIDIA, muy rápido), AWQ/GPTQ (vLLM), MLX (Mac), MXFP4 (nativo de gpt-oss).</p>`,
   nokycIntro:
     'Hemos revisado nokyc.com y <strong class="text-slate-200">no es un directorio de privacidad</strong>: es una web de afiliados de casinos y apuestas sin verificación. Por eso no la usamos. El directorio de referencia de verdad es <a href="https://kycnot.me" target="_blank" rel="noopener noreferrer nofollow">kycnot.me</a> (open source, también disponible como .onion). "Sin KYC" casi nunca significa "nunca": muchos servicios piden identificación si superas ciertos límites o si te marcan. Lo indicamos en cada caso.',
   vpnIntro:

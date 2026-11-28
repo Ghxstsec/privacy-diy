@@ -8,19 +8,43 @@ Web estática sobre declouding, homelab e IA local: builds de PC por presupuesto
 ## Estructura
 
 ```
-index.html            Página (secciones + contenedores)
-assets/js/app.js      Buscadores, filtros, calculadora, render
-assets/css/styles.css CSS compilado (commiteado, no hace falta compilar para publicar)
-src/input.css         Fuente Tailwind
+*.html                  Una página por sección (generadas con scripts/gen_pages.py)
+  index.html            Portada
+  builds.html           Builds + tabla de componentes y precios
+  configurador.html     Configurador de builds
+  calculadora.html      Calculadora de memoria/tok/s + cuantización
+  modelos.html          Modelos + variantes sin censura
+  software.html         Motores, interfaces, RAG, voz, imagen
+  selfhost.html         Apps self-hosted
+  sin-kyc.html          Servicios sin KYC
+  vpn.html              VPNs
+  anonimato.html        Guía OPSEC + metodología
+assets/js/
+  core.js               Utilidades, i18n, motor de listas, estimación de rendimiento
+  layout.js             Cabecera, navegación, selector de idioma, búsqueda global, pie
+  sections.js           Render de cada sección (sólo actúa si su contenedor existe)
+  configurator.js       Configurador
 data/
-  hardware.js         Componentes, precios, builds y perfiles de la calculadora
-  models.js           Modelos, cuantizaciones, variantes sin censura
-  software.js         Motores, interfaces, RAG, voz, imagen
-  services.js         Servicios sin KYC y apps self-hosted
-  vpns.js             VPNs con veredicto
-  content.js          Textos editoriales
-  affiliates.js       Configuración de afiliados (desactivada)
+  hardware.js           Componentes, precios, builds, perfiles de la calculadora
+  models.js             Modelos, cuantizaciones, variantes sin censura
+  software.js · services.js · vpns.js · content.js
+  affiliates.js         Configuración de afiliados (desactivada)
+  i18n/ui.js            Textos de interfaz (es, en)
+  i18n/content-en.js    Textos editoriales en inglés
+  i18n/en/*.js          Traducciones de los datos al inglés
+scripts/gen_pages.py    Plantilla común de las páginas
 ```
+
+## Idiomas
+
+- El idioma se elige con `?lang=`; si no viene, se usa el guardado o el del navegador.
+- Español es el idioma base: los textos en español están en el HTML y en `data/*.js`.
+- Para añadir un idioma (p. ej. `fr`):
+  1. Copia el bloque `en` de `data/i18n/ui.js` como `fr` y tradúcelo.
+  2. Crea `data/i18n/content-fr.js` y `data/i18n/fr/*.js` copiando los de `en`.
+  3. Añade esos ficheros a la lista `DATA` de `scripts/gen_pages.py` y regenera las páginas con `python3 scripts/gen_pages.py`.
+
+  Lo que no esté traducido se muestra en español.
 
 ## Desarrollo
 
@@ -34,7 +58,7 @@ Las clases de Tailwind se escanean en `index.html`, `assets/js/**` y `data/**`.
 
 ## Actualizar precios
 
-Edita `data/hardware.js`: los campos `eur`, `usedEur`, `usd` y `sources`, y la fecha en `DATA.updated`. El total de cada build se calcula automáticamente.
+Edita `data/hardware.js`: los campos `eur`, `usedEur`, `usd` y `sources` de cada componente, los `eur` de las piezas de cada build y la fecha en `DATA.updated`. El total de cada build se calcula automáticamente. Para que una build se pueda abrir en el configurador, su campo `cfg` debe apuntar a ids del catálogo.
 
 ## Afiliados
 
