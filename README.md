@@ -53,3 +53,11 @@ Revisado el 28 de noviembre de 2026.
 - Los datos marcados "(verificar)" o "sin verificar" proceden sólo de fuentes secundarias.
 - Los precios de RAM y GPU cambian a diario.
 - Las velocidades "medido" vienen de benchmarks públicos de llama.cpp; las "estimado", de la fórmula de ancho de banda calibrada con esos benchmarks.
+
+## Publicar en GitHub Pages
+
+El workflow `.github/workflows/pages.yml` compila el CSS y despliega la web en cada push a `main`.
+
+Para activarlo, ve a **Settings → Pages → Build and deployment → Source** y elige **GitHub Actions**.
+
+GitHub Pages en un repositorio privado requiere un plan de pago (Pro/Team). Aun así, la web publicada será pública.
