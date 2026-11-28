@@ -51,7 +51,7 @@ Object.assign(window.I18N_DATA.en, {
     'Huihui Qwen3.6 27B abliterated': { note: 'The most popular option for 24 GB.' },
     'Huihui Qwen3.6 35B-A3B abliterated': { note: 'Fast MoE. Has a GGUF version.' },
     'Huihui Gemma 4 abliterated (E4B/12B/26B/31B)': { note: 'Full family.' },
-    'Gemma 4 12B — 12 variantes comparadas': { note: 'Useful for seeing how much each abliteration method degrades the model.' },
+    'Gemma 4 12B abliterlitics (12 variants)': { note: 'Useful for seeing how much each abliteration method degrades the model.' },
     'Gemma 4 31B Heretic (GGUF)': { note: 'Automatic abliteration that minimizes both refusals and KL divergence.' },
     'Hermes 4 (14B / 70B / 405B)': { note: '"Neutral alignment" through training, not abliteration. Tool use and reasoning well preserved.' },
     'Hermes 4.3 36B': { note: '512K context.' },

@@ -64,7 +64,7 @@ window.DATA.uncensored = [
   { name: 'Huihui Qwen3.6 27B abliterated', base: 'Qwen3.6 27B', method: 'Abliteration', url: 'https://huggingface.co/huihui-ai/Huihui-Qwen3.6-27B-abliterated', note: 'Lo más popular para 24 GB.' },
   { name: 'Huihui Qwen3.6 35B-A3B abliterated', base: 'Qwen3.6 35B-A3B', method: 'Abliteration', url: 'https://huggingface.co/huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated', note: 'MoE rápido. Tiene versión GGUF.' },
   { name: 'Huihui Gemma 4 abliterated (E4B/12B/26B/31B)', base: 'Gemma 4', method: 'Abliteration', url: 'https://huggingface.co/huihui-ai', note: 'Familia completa.' },
-  { name: 'Gemma 4 12B — 12 variantes comparadas', base: 'Gemma 4 12B', method: 'Abliteration', url: 'https://huggingface.co/DreamFast/Gemma4-12b-it-abliterlitics', note: 'Útil para ver cuánto empeora cada método de abliteration.' },
+  { name: 'Gemma 4 12B abliterlitics (12 variants)', base: 'Gemma 4 12B', method: 'Abliteration', url: 'https://huggingface.co/DreamFast/Gemma4-12b-it-abliterlitics', note: 'Útil para ver cuánto empeora cada método de abliteration.' },
   { name: 'Gemma 4 31B Heretic (GGUF)', base: 'Gemma 4 31B', method: 'Heretic', url: 'https://huggingface.co/Stabhappy/gemma-4-31B-it-heretic-Gguf', note: 'Abliteración automática que minimiza a la vez los rechazos y la divergencia KL.' },
   { name: 'Hermes 4 (14B / 70B / 405B)', base: 'Llama 3.x', method: 'Fine-tune neutral', url: 'https://huggingface.co/NousResearch', note: '"Alineación neutral" por entrenamiento, no por abliteration. Herramientas y razonamiento bien conservados.' },
   { name: 'Hermes 4.3 36B', base: 'Seed-OSS 36B', method: 'Fine-tune neutral', url: 'https://nousresearch.com/introducing-hermes-4-3/', note: 'Contexto de 512K.' },

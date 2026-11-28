@@ -127,7 +127,7 @@
     const qty = s.qty
       ? `<select data-qty="${s.key}" class="input !w-20" aria-label="${esc(t('cfg.qty'))}">${[1, 2, 3, 4, 6, 8].map((n) => `<option ${S[s.key + 'N'] === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`
       : '';
-    return `<div class="grid items-end gap-2 sm:grid-cols-[9rem,1fr,auto]">
+    return `<div class="grid items-center gap-2 sm:grid-cols-[9rem,1fr,auto]">
       <label for="cfg-${s.key}" class="text-sm text-slate-400">${esc(t('cfg.slot.' + s.key))}</label>
       <select id="cfg-${s.key}" data-slot="${s.key}" class="input">${optionList(s.cats, S[s.key], s.optional)}</select>${qty || '<span></span>'}
     </div>`;
@@ -194,7 +194,7 @@
     });
     const box = $('#cfg-slots');
     if (S.mode === 'system') {
-      box.innerHTML = `<div class="grid items-end gap-2 sm:grid-cols-[9rem,1fr,auto]"><label for="cfg-system" class="text-sm text-slate-400">${esc(t('cfg.slot.system'))}</label>
+      box.innerHTML = `<div class="grid items-center gap-2 sm:grid-cols-[9rem,1fr,auto]"><label for="cfg-system" class="text-sm text-slate-400">${esc(t('cfg.slot.system'))}</label>
         <select id="cfg-system" class="input">${optionList(SYSTEM_CATS, S.system)}</select><span></span></div>
         ${slotRow(SLOTS.find((s) => s.key === 'hdd'))}
         <p class="text-xs text-slate-500">${esc(t('cfg.systemNote'))}</p>`;
