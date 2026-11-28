@@ -117,9 +117,8 @@
   function kvGB(model, ctx, kvBytes = 2) {
     let perTokKB = model.kvKBperToken;
     if (perTokKB == null) {
-      // heurística conservadora: ~ 0.11 MB/token por cada 10B de params densos con GQA
-      const p = Math.min(model.params, 120);
-      perTokKB = 40 + p * 9;
+      // heurística para GQA clásico, calibrada con Llama 8B (128 KiB), Qwen3 32B (256), Llama 70B (320)
+      perTokKB = 128 * Math.sqrt(Math.min(model.params, 120) / 8);
     }
     return (perTokKB * (kvBytes / 2) * ctx) / (1024 * 1024);
   }
@@ -132,12 +131,16 @@
     const need = weights + kv + overhead;
     const active = model.active || model.params;
     const bytesPerTok = (active * bpw) / 8; // GB leídos por token
+    // En MoE la eficiencia real es menor (routing, atención, kernels): calibrado con
+    // llama.cpp: 3090 + Qwen3-30B-A3B ≈ 154 t/s, Strix Halo + gpt-oss-120b ≈ 53 t/s.
+    const moe = model.arch === 'MoE' ? (hw.unified ? 0.75 : 0.5) : 1;
+    hw = Object.assign({}, hw, { eff: hw.eff * moe });
     let fit = 'no', tps = 0, where = '';
     const fast = hw.fastGB, slow = hw.slowGB || 0;
     if (need <= fast) {
       fit = 'gpu';
       tps = (hw.fastBW * hw.eff) / bytesPerTok;
-      where = hw.unified ? 'Memoria unificada' : 'Todo en VRAM';
+      where = hw.cpu ? 'En RAM (sólo CPU)' : hw.unified ? 'Memoria unificada' : 'Todo en VRAM';
     } else if (need <= fast + slow - 4) {
       fit = 'offload';
       // fracción de pesos activos que cae en memoria lenta (aprox. proporcional)
@@ -159,8 +162,9 @@
       .map((b) => {
         const parts = b.parts
           .map(
-            (p) => `<tr><td class="text-slate-400 text-xs uppercase">${esc(p.cat)}</td><td><span class="text-slate-100">${esc(p.name)}</span>${p.note ? `<div class="text-xs text-slate-500">${esc(p.note)}</div>` : ''}</td>
-              <td class="whitespace-nowrap text-right font-mono">${eur(p.eur)}${p.used ? ' <span class="badge-info">usado</span>' : ''}</td><td class="text-right">${buyLink(p.id, p.query || p.name)}</td></tr>`
+            (p) => `<li class="py-2.5"><div class="flex items-baseline justify-between gap-3"><div class="min-w-0"><span class="mr-1.5 font-mono text-[10px] uppercase text-slate-500">${esc(p.cat)}</span><span class="text-slate-100">${esc(p.name)}</span></div>
+              <span class="whitespace-nowrap font-mono text-slate-100">${eur(p.eur)}</span></div>
+              <div class="mt-1 flex items-center justify-between gap-3"><div class="min-w-0 text-xs text-slate-500">${p.used ? '<span class="badge-info mr-1">usado</span>' : ''}${esc(p.note || '')}</div><div class="shrink-0">${buyLink(p.id, p.query || p.name)}</div></div></li>`
           )
           .join('');
         const total = b.parts.reduce((a, p) => a + (p.eur || 0), 0);
@@ -177,9 +181,9 @@
             <span class="chip">VRAM ${gb(b.mem.vram)}</span><span class="chip">RAM ${gb(b.mem.ram)}</span>
             <span class="chip">${esc(b.mem.bw)} GB/s VRAM</span>
           </div>
-          <div class="mt-4 overflow-x-auto"><table class="tbl"><tbody>${parts}</tbody></table></div>
+          <ul class="mt-4 divide-y divide-ink-700 border-y border-ink-700">${parts}</ul>
           <div class="mt-4"><div class="kicker">Qué mueve bien</div><ul class="mt-2 space-y-1 text-sm">${b.runs
-            .map((r) => `<li class="flex justify-between gap-3"><span>${esc(r.model)}</span><span class="whitespace-nowrap font-mono text-slate-100">${esc(r.tps)}</span></li>`)
+            .map((r) => `<li class="flex justify-between gap-3"><span class="min-w-0">${esc(r.model)}</span><span class="whitespace-nowrap font-mono text-slate-100">${esc(r.tps)}</span></li>`)
             .join('')}</ul></div>
           ${b.caveats ? `<p class="mt-3 text-xs text-amber-300/80">⚠ ${esc(b.caveats)}</p>` : ''}
           ${alt}
@@ -382,6 +386,7 @@
     selH.innerHTML = D.hwProfiles.map((h) => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
     const def = D.models.find((m) => m.id === D.calcDefault) || D.models[0];
     selM.value = def.id;
+    if (D.calcDefaultHw) selH.value = D.calcDefaultHw;
 
     function run() {
       const m = D.models.find((x) => x.id === selM.value);
@@ -456,6 +461,17 @@
     });
   }
 
+  function renderContent() {
+    const C = window.CONTENT || {};
+    const set = (id, html) => { const e = $(id); if (e && html) e.innerHTML = html; };
+    set('#nokyc-intro', C.nokycIntro);
+    set('#vpn-intro', C.vpnIntro);
+    set('#abliteration-explainer', C.abliteration);
+    set('#rag-guide', C.rag);
+    if (C.anon) set('#anon-guide', C.anon.map((a) => `<div class="card"><h3 class="font-semibold">${esc(a.t)}</h3><p class="mt-2 text-sm">${esc(a.b)}</p></div>`).join(''));
+    if (C.method) set('#method', C.method.map((m) => `<p>${esc(m)}</p>`).join(''));
+  }
+
   function meta() {
     $$('[data-updated]').forEach((e) => (e.textContent = D.updated || ''));
     const d = $('#aff-disclosure');
@@ -467,6 +483,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     meta();
+    renderContent();
     renderBuilds();
     mountComponents();
     renderQuants();

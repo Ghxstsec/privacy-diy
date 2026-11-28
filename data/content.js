@@ -1,5 +1,36 @@
 /* Textos editoriales que no son tablas. Se inyectan en el HTML al cargar. */
 window.CONTENT = {
+  nokycIntro:
+    'Hemos revisado nokyc.com y <strong class="text-slate-200">no es un directorio de privacidad</strong>: es una web de afiliados de casinos y apuestas sin verificación. Por eso no la usamos. El directorio de referencia de verdad es <a href="https://kycnot.me" target="_blank" rel="noopener noreferrer nofollow">kycnot.me</a> (open source, también disponible como .onion). "Sin KYC" casi nunca significa "nunca": muchos servicios piden identificación si superas ciertos límites o si te marcan. Lo indicamos en cada caso.',
+  vpnIntro:
+    'Una VPN <strong class="text-slate-200">no te hace anónimo</strong>: traslada la confianza de tu operadora a la empresa de VPN. Por eso aquí lo que cuenta es quién es esa empresa y cuánto sabe de ti: cuenta sin email, pago en efectivo o Monero, auditorías, clientes open source y nada de trucos comerciales (descuentos con cuenta atrás, renovaciones al triple o webs de reseñas propias). Para el anonimato de verdad, Tor. Ninguna VPN marcada como "Evitar" llevará jamás enlace de afiliado.',
+  abliteration: `
+    <p><strong class="text-slate-200">Qué es:</strong> en un LLM, la negativa a responder depende de una sola "dirección" en sus activaciones internas (Arditi et al., 2024). La <em>abliteration</em> calcula esa dirección y la elimina de los pesos, sin reentrenar el modelo. <a href="https://huggingface.co/blog/mlabonne/abliteration" target="_blank" rel="noopener noreferrer nofollow">Guía de mlabonne</a>.</p>
+    <p><strong class="text-slate-200">Fine-tune neutral</strong> (Hermes, Dolphin): en vez de quitar esa dirección, reentrenan el modelo para que no rechace. Suele conservar mejor el razonamiento y el uso de herramientas.</p>
+    <p><strong class="text-slate-200">Coste:</strong> se pierde algo de calidad, normalmente de 1 a 3 puntos en benchmarks; matemáticas, uso de herramientas y otros idiomas suelen salir peor parados. Además, el modelo también deja de decir "no lo sé" y alucina más. Mira la divergencia KL en la ficha del modelo.</p>
+    <p class="text-amber-300/80"><strong>Legal:</strong> la licencia del modelo base sigue aplicando. La licencia de NVIDIA (Nemotron) deja de valer si le quitas las salvaguardas. Generar contenido ilegal sigue siendo delito, lo genere el modelo que lo genere. Y si publicas un modelo modificado, pasas a ser tú quien lo distribuye.</p>`,
+  rag: `
+    <div class="grid gap-6 md:grid-cols-2">
+      <div>
+        <div class="kicker">RAG local en 5 piezas</div>
+        <ol class="mt-3 list-decimal space-y-2 pl-5">
+          <li><strong class="text-slate-200">Ingesta:</strong> PDFs, notas o correo → texto (Paperless-ngx, Docling, unstructured).</li>
+          <li><strong class="text-slate-200">Chunking:</strong> trozos de 500–1.000 tokens que se solapen un 10–15 %.</li>
+          <li><strong class="text-slate-200">Embeddings:</strong> Qwen3-Embedding 0.6B o bge-m3 (ambos multilingües y bien en español).</li>
+          <li><strong class="text-slate-200">Vector DB:</strong> Qdrant, Chroma o pgvector. Recupera de 20 a 50 trozos y pásalos por un <em>reranker</em> para quedarte con 5–8.</li>
+          <li><strong class="text-slate-200">LLM:</strong> uno con contexto largo y que siga bien las instrucciones (Qwen3.8 27B, Gemma 4, gpt-oss).</li>
+        </ol>
+      </div>
+      <div>
+        <div class="kicker">Stack recomendado sin cuentas</div>
+        <ul class="mt-3 space-y-2">
+          <li><strong class="text-slate-200">Fácil:</strong> Ollama + Open WebUI (trae RAG integrado) + SearXNG para búsqueda web.</li>
+          <li><strong class="text-slate-200">Escritorio:</strong> Jan o AnythingLLM (con la telemetría desactivada).</li>
+          <li><strong class="text-slate-200">Avanzado:</strong> llama-server + Qdrant + reranker + tu propio pipeline (LlamaIndex/Haystack).</li>
+          <li><strong class="text-slate-200">Memoria:</strong> el RAG pide poca. Un modelo de embeddings de 0,6B ocupa menos de 1,5 GB y puede ir en CPU, así dejas la GPU libre para el LLM.</li>
+        </ul>
+      </div>
+    </div>`,
   anon: [
     {
       t: '1 · Compra el hardware sin dejar rastro',
