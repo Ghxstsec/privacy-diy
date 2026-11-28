@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>privacy-diy — IA local, homelab y declouding</title>
+  <meta name="description" content="Builds de PC para IA local por presupuesto, cuantizaciones, modelos sin censura, RAG, servicios sin KYC, apps self-hosted y VPNs realmente anónimas. Sin cuentas, sin trackers." />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Sin fuentes, scripts ni analíticas de terceros: esta página no hace NINGUNA petición externa. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090c'/%3E%3Cpath d='M9 22V10h7a4 4 0 010 8h-4' stroke='%23a3e635' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 btn">Saltar al contenido</a>
+
+  <header class="sticky top-0 z-40 border-b border-ink-700 bg-ink-950/90 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+      <a href="#" class="flex items-center gap-2 font-mono font-bold text-slate-100 hover:no-underline">
+        <span class="grid h-7 w-7 place-items-center rounded bg-acid-500 text-ink-950">p</span>privacy-diy
+      </a>
+      <nav class="hidden items-center gap-4 text-sm lg:flex">
+        <a class="text-slate-300 hover:text-acid-400" href="#builds">Builds</a>
+        <a class="text-slate-300 hover:text-acid-400" href="#calculadora">Calculadora</a>
+        <a class="text-slate-300 hover:text-acid-400" href="#modelos">Modelos</a>
+        <a class="text-slate-300 hover:text-acid-400" href="#software-sec">Software/RAG</a>
+        <a class="text-slate-300 hover:text-acid-400" href="#selfhost-sec">Self-host</a>
+        <a class="text-slate-300 hover:text-acid-400" href="#nokyc-sec">Sin KYC</a>
+        <a class="text-slate-300 hover:text-acid-400" href="#vpn-sec">VPN</a>
+      </nav>
+      <div id="gsearch-wrap" class="relative ml-auto w-full max-w-xs">
+        <input id="gsearch" type="search" class="input pr-8" placeholder="Buscar en todo… ( / )" autocomplete="off" aria-label="Búsqueda global" />
+        <div id="gsearch-out" class="absolute right-0 mt-1 hidden max-h-96 w-full overflow-y-auto rounded-lg border border-ink-700 bg-ink-900 p-1 shadow-2xl"></div>
+      </div>
+      <button id="menu-btn" class="btn lg:hidden" aria-label="Menú">☰</button>
+    </div>
+    <nav id="mobile-nav" class="hidden border-t border-ink-700 px-4 py-3 lg:hidden">
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <a href="#builds">Builds</a><a href="#calculadora">Calculadora</a><a href="#componentes">Precios</a><a href="#cuantizacion">Cuantización</a>
+        <a href="#modelos">Modelos</a><a href="#sin-censura">Sin censura</a><a href="#software-sec">Software/RAG</a><a href="#anonimato">Anonimato</a>
+        <a href="#selfhost-sec">Self-host</a><a href="#nokyc-sec">Sin KYC</a><a href="#vpn-sec">VPN</a><a href="#metodologia">Metodología</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="mx-auto max-w-7xl px-4">
+    <!-- HERO -->
+    <section class="py-14 sm:py-20">
+      <p class="kicker">Declouding · Homelab · IA local</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">Tus datos, tu hardware, <span class="text-acid-400">tus modelos</span>.</h1>
+      <p class="mt-5 max-w-2xl text-lg text-slate-400">Qué ordenador montar para cada modelo local, cuánta memoria necesita cada cuantización, a cuántos tokens/s irá, y cómo salir de la nube sin dar tu DNI a nadie.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#builds" class="btn !border-acid-500 !bg-acid-500 !text-ink-950 hover:no-underline">Ver builds</a>
+        <a href="#calculadora" class="btn hover:no-underline">¿Me cabe el modelo?</a>
+        <a href="#vpn-sec" class="btn hover:no-underline">VPNs honestas</a>
+      </div>
+      <p class="mt-6 text-xs text-slate-500">Precios revisados: <span data-updated></span>. Varían a diario y por tienda — trátalos como orientativos. <span id="aff-disclosure" class="hidden"></span></p>
+    </section>
+
+    <!-- BUILDS -->
+    <section id="builds" class="py-10">
+      <p class="kicker">Hardware</p>
+      <h2 class="section-title mt-1">Builds por presupuesto</h2>
+      <p class="mt-2 max-w-3xl text-slate-400">Para IA local lo que manda es <strong class="text-slate-200">la cantidad de memoria rápida</strong> (VRAM o memoria unificada) y <strong class="text-slate-200">su ancho de banda</strong>. La CPU casi no importa si el modelo cabe en la GPU. Las velocidades son de generación (decode) con llama.cpp, contexto corto.</p>
+      <div id="builds-out" class="mt-6 grid gap-6 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- CALCULADORA -->
+    <section id="calculadora" class="py-10">
+      <p class="kicker">Herramienta</p>
+      <h2 class="section-title mt-1">Calculadora: ¿cabe y a qué velocidad?</h2>
+      <p class="mt-2 max-w-3xl text-slate-400">Estimación teórica: <code class="font-mono text-slate-200">tok/s ≈ ancho_de_banda × eficiencia ÷ (params_activos × bits ÷ 8)</code>. En MoE sólo cuentan los parámetros activos por token, por eso van mucho más rápido de lo que su tamaño sugiere. Error típico ±30 %.</p>
+      <div id="calc" class="card mt-6">
+        <div class="grid gap-4 md:grid-cols-4">
+          <label class="text-sm md:col-span-2">Modelo<select id="calc-model" class="input mt-1"></select></label>
+          <label class="text-sm">Cuantización<select id="calc-quant" class="input mt-1"></select></label>
+          <label class="text-sm">Hardware<select id="calc-hw" class="input mt-1"></select></label>
+          <label class="text-sm md:col-span-4">Contexto: <span id="calc-ctx-l" class="font-mono text-acid-400"></span>
+            <input id="calc-ctx" type="range" min="2" max="7" step="1" value="3" class="mt-2 w-full accent-lime-500" /></label>
+        </div>
+        <div id="calc-out" class="mt-6"></div>
+      </div>
+    </section>
+
+    <!-- COMPONENTES -->
+    <section id="componentes" class="py-10">
+      <p class="kicker">Precios</p>
+      <h2 class="section-title mt-1">Componentes y precios actuales</h2>
+      <p class="mt-2 max-w-3xl text-slate-400">Precio nuevo en tiendas españolas/UE y de segunda mano (Wallapop/eBay). Compra en efectivo o en mano si quieres que el equipo no quede ligado a tu identidad.</p>
+      <div class="card mt-6" id="components-wrap">
+        <div id="components">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search class="input sm:max-w-sm" placeholder="Filtrar: 3090, 24GB, fuente…" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+          <div data-filters class="mt-3 space-y-2"></div>
+          <div data-out class="mt-4 max-h-[36rem] overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUANTIZACIÓN -->
+    <section id="cuantizacion" class="py-10">
+      <p class="kicker">Teoría útil</p>
+      <h2 class="section-title mt-1">Cuantización en 2 minutos</h2>
+      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <div class="card lg:col-span-1 space-y-3 text-sm">
+          <p>Cuantizar es guardar cada peso del modelo con menos bits. Un modelo de 32B en FP16 ocupa ~64 GB; en Q4_K_M, ~19 GB, con una pérdida de calidad pequeña.</p>
+          <p class="font-mono text-slate-200">Memoria ≈ params(B) × bpw ÷ 8 + KV cache + ~1 GB</p>
+          <p><strong class="text-slate-200">KV cache</strong>: memoria que crece con el contexto. Con 32k tokens puede sumar varios GB; cuantizarla a q8_0 la reduce a la mitad casi sin pérdida.</p>
+          <p><strong class="text-slate-200">Regla práctica</strong>: mejor un modelo más grande en Q4 que uno pequeño en Q8. Por debajo de ~3 bpw la calidad cae rápido, salvo en modelos muy grandes (&gt;100B).</p>
+          <p><strong class="text-slate-200">Formatos</strong>: GGUF (llama.cpp/Ollama/LM Studio, CPU+GPU), EXL2/EXL3 (sólo GPU NVIDIA, muy rápido), AWQ/GPTQ (vLLM), MLX (Mac), MXFP4 (nativo de GPT-OSS).</p>
+        </div>
+        <div class="card lg:col-span-2"><div id="quants-out"></div></div>
+      </div>
+    </section>
+
+    <!-- MODELOS -->
+    <section id="modelos" class="py-10">
+      <p class="kicker">Catálogo</p>
+      <h2 class="section-title mt-1">Modelos de pesos abiertos</h2>
+      <div class="card mt-6">
+        <div id="models">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search class="input sm:max-w-sm" placeholder="Buscar: qwen, código, visión, apache…" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+          <div data-filters class="mt-3 space-y-2"></div>
+          <div data-out class="mt-4 max-h-[40rem] overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIN CENSURA -->
+    <section id="sin-censura" class="py-10">
+      <p class="kicker">Abliterated · Uncensored</p>
+      <h2 class="section-title mt-1">Modelos sin censura</h2>
+      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <div class="card space-y-3 text-sm" id="abliteration-explainer"></div>
+        <div class="card lg:col-span-2">
+          <div id="uncensored">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search class="input sm:max-w-sm" placeholder="Buscar variante…" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+            <div data-filters class="mt-3 space-y-2"></div>
+            <div data-out class="mt-4 max-h-[32rem] overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOFTWARE / RAG -->
+    <section id="software-sec" class="py-10">
+      <p class="kicker">Stack</p>
+      <h2 class="section-title mt-1">Software para IA local, RAG, voz e imagen</h2>
+      <div id="rag-guide" class="card mt-6 text-sm"></div>
+      <div class="mt-6" id="software">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search class="input sm:max-w-sm" placeholder="Buscar: ollama, embeddings, whisper…" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+        <div data-filters class="mt-3 space-y-2"></div>
+        <div data-out class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- ANONIMATO -->
+    <section id="anonimato" class="py-10">
+      <p class="kicker">OPSEC</p>
+      <h2 class="section-title mt-1">Montarlo todo sin cuentas ni rastro</h2>
+      <div id="anon-guide" class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- SELF-HOST -->
+    <section id="selfhost-sec" class="py-10">
+      <p class="kicker">Declouding</p>
+      <h2 class="section-title mt-1">Apps self-hosted para sustituir la nube</h2>
+      <div class="mt-6" id="selfhosted">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search class="input sm:max-w-sm" placeholder="Buscar: Google Photos, Dropbox, contraseñas…" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+        <div data-filters class="mt-3 space-y-2"></div>
+        <div data-out class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- NO KYC -->
+    <section id="nokyc-sec" class="py-10">
+      <p class="kicker">Sin KYC</p>
+      <h2 class="section-title mt-1">Servicios del día a día sin verificación de identidad</h2>
+      <div id="nokyc-intro" class="mt-2 max-w-3xl text-slate-400"></div>
+      <div class="mt-6" id="nokyc">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search class="input sm:max-w-sm" placeholder="Buscar: email, VPS, eSIM, monero…" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+        <div data-filters class="mt-3 space-y-2"></div>
+        <div data-out class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- VPN -->
+    <section id="vpn-sec" class="py-10">
+      <p class="kicker">Red</p>
+      <h2 class="section-title mt-1">VPNs pensadas para el anonimato</h2>
+      <div id="vpn-intro" class="mt-2 max-w-3xl text-slate-400"></div>
+      <div class="mt-6" id="vpns">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search class="input sm:max-w-sm" placeholder="Buscar VPN…" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+        <div data-filters class="mt-3 space-y-2"></div>
+        <div data-out class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- METODOLOGÍA -->
+    <section id="metodologia" class="py-10">
+      <p class="kicker">Transparencia</p>
+      <h2 class="section-title mt-1">Metodología y límites</h2>
+      <div id="method" class="card mt-6 space-y-3 text-sm"></div>
+    </section>
+  </main>
+
+  <footer class="mt-10 border-t border-ink-700 py-8 text-center text-xs text-slate-500">
+    <p>privacy-diy · sin cookies, sin analíticas, sin peticiones a terceros · datos actualizados <span data-updated></span></p>
+    <p class="mt-1">Nada de esto es asesoramiento legal. Cumple la ley de tu país.</p>
+  </footer>
+
+  <script src="data/affiliates.js"></script>
+  <script src="data/hardware.js"></script>
+  <script src="data/models.js"></script>
+  <script src="data/software.js"></script>
+  <script src="data/services.js"></script>
+  <script src="data/vpns.js"></script>
+  <script src="data/content.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
