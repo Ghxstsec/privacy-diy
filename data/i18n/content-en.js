@@ -71,4 +71,39 @@ window.CONTENT.en = {
     `No-KYC services and VPNs: verified against their official websites and kycnot.me. Policies change without notice: always check the terms before paying.`,
     `No affiliates or sponsors: no link on this site earns a commission, and the "Compare prices" links go to a neutral price comparison site (geizhals.eu). The code and data are open: if you spot a mistake, open an issue or a pull request.`,
   ],
+  agentsGuide: `
+    <div class="grid gap-6 md:grid-cols-3">
+      <div>
+        <div class="kicker">How much memory you need</div>
+        <ul class="mt-3 space-y-2">
+          <li><strong class="text-slate-200">8–12 GB:</strong> Qwen3.5 9B or Gemma 4 12B. Good for automations and home automation, not for coding on their own.</li>
+          <li><strong class="text-slate-200">16–24 GB:</strong> Qwen3.6 35B-A3B, Qwen3.8 27B, GLM-4.7-Flash or Devstral Small 2. This is where useful coding agents start.</li>
+          <li><strong class="text-slate-200">64–128 GB:</strong> gpt-oss-120b or Qwen3-Coder-Next, in unified memory or with several GPUs.</li>
+          <li><strong class="text-slate-200">256 GB or more:</strong> DeepSeek V4-Flash, MiniMax M3 or GLM-5.2, on a Mac Studio Ultra or a server.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="kicker">Context is king</div>
+        <p class="mt-3">An agent piles every tool result into its context: files read, terminal output… With 8k it gets nowhere. Plan on 32k to 64k at minimum and check in the <a href="calculadora.html">calculator</a> how much memory the KV cache adds. Hybrid models (Qwen3.5+, Gemma 4, gpt-oss) use much less.</p>
+        <p class="mt-2">Don't quantize the KV cache below q8_0: with q4_0, tool calling starts to fail.</p>
+      </div>
+      <div>
+        <div class="kicker">Minimal account-free stack</div>
+        <ol class="mt-3 list-decimal space-y-2 pl-5">
+          <li>An engine with tool calling: <code class="font-mono text-slate-200">llama-server --jinja</code>, Ollama or vLLM with its parser.</li>
+          <li>An agent that talks to an OpenAI-compatible endpoint: OpenCode, Cline, Aider, Goose…</li>
+          <li>A container (Docker or Podman) with only the project folder and no internet access.</li>
+        </ol>
+        <p class="mt-2 text-amber-300/80">Agentic benchmarks depend heavily on the "harness" (the program that acts as the agent). The same score with a different tool can drop by 10–20 points.</p>
+      </div>
+    </div>
+  `,
+  agentSafety: [
+    { t: 'Always use a container', b: 'Run the agent in rootless Docker or Podman, in a devcontainer or with gVisor. Mount only the project folder, never your $HOME or ~/.ssh. If an agent runs directly on your system, it can delete or read anything your user has access to.' },
+    { t: 'No internet except the model', b: 'Use --network none or a proxy that only lets traffic reach the model\'s local endpoint. That closes off the most reliable way to exfiltrate data. Listen on 127.0.0.1 with llama-server, Ollama and mcpo, and give them an API key.' },
+    { t: 'No secrets', b: 'Don\'t give it your real .env, tokens or SSH keys. Clear the environment variables of the processes the agent launches and make sure the logs don\'t store credentials.' },
+    { t: 'Assume prompt injection', b: 'A web page, an issue, a README or a tool\'s output can carry hidden instructions. In 2026, flaws of this kind were disclosed in commercial coding agents: a local agent is just as vulnerable. Treat everything it reads as data, not as orders.' },
+    { t: 'MCP: supply chain', b: 'An MCP server is code you run with your permissions. There have already been malicious packages (postmark-mcp BCC\'d every email to the attacker) and serious flaws (mcp-remote, CVE-2025-6514). Pin versions, use ones from official publishers and review before updating.' },
+    { t: 'Human approval', b: 'Keep step-by-step confirmation for shell commands, writes outside the project, git push and network calls. "Yolo" or auto-approve modes belong only in a disposable sandbox.' },
+  ],
 };

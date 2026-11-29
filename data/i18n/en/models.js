@@ -29,6 +29,7 @@ Object.assign(window.I18N_DATA.en, {
     'qwen36-27b': { notes: 'The actual Q4_K_M GGUF takes 16.8–18 GB. Has an abliterated variant from huihui-ai.', release: 'Apr 2026' },
     'qwen3-30b-a3b': { notes: 'Benchmark reference. Measured: 154 tok/s on a 3090 and 86 on Strix Halo.', release: 'Apr 2025' },
     'gemma4-31b': { notes: 'The Q4_K_M GGUF takes ~18.5 GB. Excellent in Spanish.', release: 'Apr 2026' },
+    'muse-glimmer-30b': { notes: 'Meta\'s return to open source, optimized for agents. Only the weights are released. According to Meta, it takes under 20 GB when quantized.', release: 'Aug 2026 (unverified)' },
     'glm47-flash': { notes: 'Local coding, very fast.', release: 'Jan 2026' },
     'qwen36-35b-a3b': { notes: 'The Q4_K_M GGUF takes 20.75 GB. Runs very well in 24 GB and on unified memory.', release: 'Apr 2026' },
     'alia-40b': { notes: 'Spanish public model: Castilian Spanish, Catalan, Basque and Galician.', release: '2025–2026' },
