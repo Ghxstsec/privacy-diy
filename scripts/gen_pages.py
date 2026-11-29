@@ -89,7 +89,7 @@ PAGES["configurador"] = dict(page="configurator", title="Configurador · privacy
     <div id="cfg" class="pb-10"></div>""", extra=["assets/js/configurator.js"])
 
 PAGES["calculadora"] = dict(page="calculator", title="Calculadora · privacy-diy", body=header("calculator", "Herramienta", "¿Cabe y a qué velocidad?",
-    "Estimación teórica: tok/s ≈ ancho de banda × eficiencia ÷ (parámetros activos × bits ÷ 8), calibrada con benchmarks reales de llama.cpp. En MoE sólo cuentan los parámetros activos. Error típico ±30 %.") + """
+    "Estimación teórica: tok/s ≈ ancho de banda × eficiencia ÷ (parámetros activos × bits ÷ 8), calibrada con benchmarks reales de llama.cpp. En MoE sólo cuentan los parámetros activos. Error típico ±30 %. Sin decodificación especulativa: con MTP o DFlash, los modelos densos pueden ir ~2× más rápido (ver Acelerar).") + """
     <div id="calc" class="card">
       <div class="grid gap-4 md:grid-cols-4">
         <label class="text-sm md:col-span-2"><span data-i18n="calc.model">Modelo</span><select id="calc-model" class="input mt-1"></select></label>

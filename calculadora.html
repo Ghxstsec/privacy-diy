@@ -18,7 +18,7 @@
     <section class="pb-6 pt-12">
       <p class="kicker" data-i18n="page.calculator.kicker">Herramienta</p>
       <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl" data-i18n="page.calculator.title">¿Cabe y a qué velocidad?</h1>
-      <p class="mt-3 max-w-3xl text-slate-400" data-i18n="page.calculator.intro">Estimación teórica: tok/s ≈ ancho de banda × eficiencia ÷ (parámetros activos × bits ÷ 8), calibrada con benchmarks reales de llama.cpp. En MoE sólo cuentan los parámetros activos. Error típico ±30 %.</p>
+      <p class="mt-3 max-w-3xl text-slate-400" data-i18n="page.calculator.intro">Estimación teórica: tok/s ≈ ancho de banda × eficiencia ÷ (parámetros activos × bits ÷ 8), calibrada con benchmarks reales de llama.cpp. En MoE sólo cuentan los parámetros activos. Error típico ±30 %. Sin decodificación especulativa: con MTP o DFlash, los modelos densos pueden ir ~2× más rápido (ver Acelerar).</p>
     </section>
     <div id="calc" class="card">
       <div class="grid gap-4 md:grid-cols-4">
@@ -46,6 +46,7 @@
   <script src="data/services.js"></script>
   <script src="data/vpns.js"></script>
   <script src="data/agents.js"></script>
+  <script src="data/speed.js"></script>
   <script src="data/content.js"></script>
   <script src="data/i18n/ui.js"></script>
   <script src="data/i18n/content-en.js"></script>
@@ -53,6 +54,7 @@
   <script src="data/i18n/en/models.js"></script>
   <script src="data/i18n/en/services.js"></script>
   <script src="data/i18n/en/agents.js"></script>
+  <script src="data/i18n/en/speed.js"></script>
   <script src="assets/js/core.js"></script>
   <script src="assets/js/layout.js"></script>
   <script src="assets/js/sections.js"></script>
