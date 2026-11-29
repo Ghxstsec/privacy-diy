@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>privacy-diy — IA local, homelab y declouding</title>
+  <meta name="description" content="Builds de PC para IA local, calculadora de tokens/s, modelos, servicios sin KYC, self-hosting y VPNs honestas. Sin cuentas, sin trackers." />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Sin fuentes, scripts ni analíticas de terceros: la página no hace ninguna petición externa. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090c'/%3E%3Cpath d='M9 22V10h7a4 4 0 010 8h-4' stroke='%23a3e635' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="home">
+  <a href="#main" class="btn sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50" data-i18n="skip">Saltar al contenido</a>
+  <div id="site-header"></div>
+  <main id="main" class="mx-auto max-w-7xl px-4">
+    <section class="py-14 sm:py-20">
+      <p class="kicker" data-i18n="home.kicker">Declouding · Homelab · IA local</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl" data-i18n="home.title">Tus datos, tu hardware, <span class="text-acid-400">tus modelos</span>.</h1>
+      <p class="mt-5 max-w-2xl text-lg text-slate-400" data-i18n="home.intro">Qué ordenador montar para cada modelo local, cuánta memoria necesita cada cuantización, a cuántos tokens/s irá, y cómo salir de la nube sin dar tu DNI a nadie.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a data-href="builds.html" href="builds.html" class="btn !border-acid-500 !bg-acid-500 !text-ink-950 hover:no-underline" data-i18n="home.cta.builds">Ver builds</a>
+        <a data-href="configurador.html" href="configurador.html" class="btn hover:no-underline" data-i18n="home.cta.cfg">Configura tu build</a>
+        <a data-href="calculadora.html" href="calculadora.html" class="btn hover:no-underline" data-i18n="home.cta.calc">¿Me cabe el modelo?</a>
+      </div>
+      <p class="mt-6 text-xs text-slate-500"><span data-i18n="home.prices">Precios revisados:</span> <span data-updated></span>. <span data-i18n="home.pricesNote">Varían a diario y por tienda: tómalos como orientativos.</span></p>
+    </section>
+    <section class="pb-10">
+      <h2 class="kicker" data-i18n="home.featured">Builds destacadas</h2>
+      <div id="home-builds" class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
+    <section id="home-hub" class="space-y-10 pb-10"></section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data/hardware.js"></script>
+  <script src="data/models.js"></script>
+  <script src="data/software.js"></script>
+  <script src="data/services.js"></script>
+  <script src="data/vpns.js"></script>
+  <script src="data/content.js"></script>
+  <script src="data/i18n/ui.js"></script>
+  <script src="data/i18n/content-en.js"></script>
+  <script src="data/i18n/en/hardware.js"></script>
+  <script src="data/i18n/en/models.js"></script>
+  <script src="data/i18n/en/services.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/sections.js"></script>
+</body>
+</html>

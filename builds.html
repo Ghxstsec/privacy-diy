@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Builds · privacy-diy</title>
+  <meta name="description" content="Builds de PC para IA local, calculadora de tokens/s, modelos, servicios sin KYC, self-hosting y VPNs honestas. Sin cuentas, sin trackers." />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Sin fuentes, scripts ni analíticas de terceros: la página no hace ninguna petición externa. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090c'/%3E%3Cpath d='M9 22V10h7a4 4 0 010 8h-4' stroke='%23a3e635' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="builds">
+  <a href="#main" class="btn sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50" data-i18n="skip">Saltar al contenido</a>
+  <div id="site-header"></div>
+  <main id="main" class="mx-auto max-w-7xl px-4">
+    <section class="pb-6 pt-12">
+      <p class="kicker" data-i18n="page.builds.kicker">Hardware</p>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl" data-i18n="page.builds.title">Builds por presupuesto</h1>
+      <p class="mt-3 max-w-3xl text-slate-400" data-i18n="page.builds.intro">Para IA local lo que manda es la cantidad de memoria rápida (VRAM o memoria unificada) y su ancho de banda. La CPU casi no importa si el modelo cabe en la GPU. Velocidades de generación con llama.cpp y contexto corto.</p>
+    </section>
+      <div id="builds" data-primary class="">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search type="search" class="input sm:max-w-sm" aria-label="Buscar" data-i18n-attr="aria-label:searchLabel" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+        <div data-filters class="mt-3 space-y-2"></div>
+        <div data-out class="mt-4"></div>
+      </div>
+    <section id="componentes" class="pt-16">
+      <p class="kicker" data-i18n="components.kicker">Precios</p>
+      <h2 class="section-title mt-1" data-i18n="components.title">Componentes y precios actuales</h2>
+      <p class="mt-2 max-w-3xl text-slate-400" data-i18n="components.intro">Precio nuevo en tiendas españolas/UE y de segunda mano. Compra en efectivo o en mano si no quieres que el equipo quede ligado a tu identidad.</p>
+      <div class="card mt-6">
+      <div id="components" class="">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search type="search" class="input sm:max-w-sm" aria-label="Buscar" data-i18n-attr="aria-label:searchLabel" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+        <div data-filters class="mt-3 space-y-2"></div>
+        <div data-out class="mt-4"></div>
+      </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data/hardware.js"></script>
+  <script src="data/models.js"></script>
+  <script src="data/software.js"></script>
+  <script src="data/services.js"></script>
+  <script src="data/vpns.js"></script>
+  <script src="data/content.js"></script>
+  <script src="data/i18n/ui.js"></script>
+  <script src="data/i18n/content-en.js"></script>
+  <script src="data/i18n/en/hardware.js"></script>
+  <script src="data/i18n/en/models.js"></script>
+  <script src="data/i18n/en/services.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/sections.js"></script>
+</body>
+</html>

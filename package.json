@@ -1,0 +1,23 @@
+{
+  "name": "privacy-diy",
+  "version": "1.0.0",
+  "description": "Declouding, homelab e IA local sin cuentas",
+  "scripts": {
+    "build": "tailwindcss -i src/input.css -o assets/css/styles.css --minify",
+    "dev": "tailwindcss -i src/input.css -o assets/css/styles.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ghxstsec/privacy-diy.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Ghxstsec/privacy-diy/issues"
+  },
+  "homepage": "https://github.com/Ghxstsec/privacy-diy#readme",
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  },
+  "private": true
+}
