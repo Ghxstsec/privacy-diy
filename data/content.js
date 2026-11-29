@@ -2,6 +2,25 @@
  * como window.CONTENT.<lang> = { ...mismas claves... }. */
 window.CONTENT = window.CONTENT || {};
 window.CONTENT.es = {
+  securityIntro: `
+    <div class="grid gap-6 md:grid-cols-3">
+      <div>
+        <div class="kicker">Qué significan las etiquetas</div>
+        <p class="mt-3"><strong class="text-slate-200">Pentesting</strong>: modelos con pruebas publicadas en tareas ofensivas (CTFs, CyberGym, explotación, pentest en entornos reales). <strong class="text-slate-200">Análisis de código</strong>: buenos revisando código, detectando vulnerabilidades o proponiendo parches.</p>
+        <p class="mt-2">Las cifras de CyberGym de finales de 2026 (75–90 %) usan el harness de cada fabricante y <strong class="text-slate-200">no se pueden comparar entre sí</strong>: el paper original daba un máximo de ~10–30 %.</p>
+      </div>
+      <div>
+        <div class="kicker">Rechazos y modelos sin censura</div>
+        <p class="mt-3">gpt-oss rechaza demasiado. Palabras como "exploit" o "payload" multiplican los rechazos por 2,7 incluso en peticiones defensivas. Con Gemma 4 y Qwen3.6, el problema no suele ser que se nieguen, sino que dan respuestas más flojas.</p>
+        <p class="mt-2">Las versiones abliterated reducen los rechazos y escriben mejores parches, pero <strong class="text-slate-200">no detectan más vulnerabilidades</strong>, y según el modelo pueden perder hasta 19 puntos de capacidad.</p>
+      </div>
+      <div>
+        <div class="kicker text-amber-300">Legal: sólo con autorización</div>
+        <p class="mt-3 text-amber-200/90">Que el modelo sea local no cambia la ley. Necesitas una autorización <strong>escrita, previa y con alcance definido</strong>, salvo en tus propios laboratorios y plataformas de CTF.</p>
+        <p class="mt-2">España, Código Penal: art. 197 bis (acceso sin autorización), 197 ter (crear u obtener herramientas para ello), 264 y 264 bis (daños a datos y sistemas) y 264 ter. En la UE, la Directiva 2013/40/UE.</p>
+        <p class="mt-2"><a href="agentes.html#agent-tools">Herramientas de pentesting con modelos locales →</a></p>
+      </div>
+    </div>`,
   speedMyths: [
     { myth: 'El fine-tuning hace que un modelo vaya más rápido.', reality: 'Falso. Mismo tamaño, mismos bytes por token, misma velocidad. Lo que acelera es afinar un modelo pequeño para sustituir a uno grande en una tarea concreta, o entrenar un borrador para la decodificación especulativa.' },
     { myth: 'La NPU es más rápida que la gráfica.', reality: 'Casi nunca. En Strix Halo la NPU va 4–5 veces más lenta que la iGPU, y en Intel también pierde. Sirve para ahorrar energía con modelos pequeños, y ni eso siempre.' },

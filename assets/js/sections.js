@@ -438,6 +438,24 @@
     }
   }
 
+
+  // ---------- seguridad (en la página de modelos) ----------
+  function mountSecurity() {
+    const C = PD.content();
+    const intro = $('#security-intro');
+    if (intro && C.securityIntro) intro.innerHTML = C.securityIntro;
+    const out = $('#security-out');
+    if (!out || !D.securityEvidence) return;
+    const yes = (v) => (v ? '<span class="badge-ok">✓</span>' : '<span class="text-slate-600">—</span>');
+    const srcBadge = (k) => `<span class="${k === 'indep' ? 'badge-ok' : k === 'vendor' ? 'badge-warn' : 'badge-info'}">${esc(t('security.src.' + k))}</span>`;
+    out.innerHTML = `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>${esc(t('th.model'))}</th><th>${esc(tv('Pentesting'))}</th><th>${esc(tv('Análisis de código'))}</th><th>${esc(t('security.evidence'))}</th><th>${esc(t('th.notes'))}</th></tr></thead><tbody>${D.securityEvidence
+      .map((r) => `<tr><td class="font-medium text-slate-100">${esc(r.name)}${r.modelRef ? `<div><a class="text-xs" href="calculadora.html?lang=${PD.lang}&model=${esc(r.modelRef)}">${esc(t('agents.calc'))} →</a></div>` : ''}</td>
+        <td>${yes(r.pentest)}</td><td>${yes(r.code)}</td>
+        <td class="text-xs"><div class="mb-1">${srcBadge(r.src)}</div>${esc(f('securityEvidence', r, 'evidence'))}</td>
+        <td class="max-w-md text-xs">${esc(f('securityEvidence', r, 'note'))}${r.sources && r.sources.length ? `<div class="mt-1">${PD.sources(r.sources)}</div>` : ''}</td></tr>`)
+      .join('')}</tbody></table></div>`;
+  }
+
   // ---------- contenido editorial ----------
   function renderContent() {
     const C = PD.content();
@@ -492,6 +510,7 @@
   mountVPNs();
   mountAgents();
   mountSpeed();
+  mountSecurity();
   // Si la URL trae #ancla, desplazarse una vez renderizado el contenido
   if (location.hash) { const tgt = document.getElementById(location.hash.slice(1)); if (tgt) tgt.scrollIntoView(); }
 })();

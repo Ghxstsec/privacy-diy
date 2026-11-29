@@ -1,6 +1,25 @@
 /* English editorial content. Same keys and structure as window.CONTENT.es in data/content.js. */
 window.CONTENT = window.CONTENT || {};
 window.CONTENT.en = {
+  securityIntro: `
+    <div class="grid gap-6 md:grid-cols-3">
+      <div>
+        <div class="kicker">What the tags mean</div>
+        <p class="mt-3"><strong class="text-slate-200">Pentesting</strong>: models with published results on offensive tasks (CTFs, CyberGym, exploitation, pentesting in real environments). <strong class="text-slate-200">Code analysis</strong>: good at reviewing code, finding vulnerabilities or proposing patches.</p>
+        <p class="mt-2">Late-2026 CyberGym scores (75–90 %) use each vendor's own harness and <strong class="text-slate-200">cannot be compared with each other</strong>: the original paper reported a maximum of ~10–30 %.</p>
+      </div>
+      <div>
+        <div class="kicker">Refusals and uncensored models</div>
+        <p class="mt-3">gpt-oss refuses too much. Words like "exploit" or "payload" multiply refusals by 2.7, even on defensive requests. With Gemma 4 and Qwen3.6, the problem is usually not that they refuse, but that they give weaker answers.</p>
+        <p class="mt-2">Abliterated versions cut refusals and write better patches, but <strong class="text-slate-200">don't find more vulnerabilities</strong>, and depending on the model they can lose up to 19 points of capability.</p>
+      </div>
+      <div>
+        <div class="kicker text-amber-300">Legal: only with authorization</div>
+        <p class="mt-3 text-amber-200/90">Running the model locally doesn't change the law. You need authorization that is <strong>written, obtained in advance and with a defined scope</strong>, except on your own labs and CTF platforms.</p>
+        <p class="mt-2">Spain, Spanish Criminal Code (Código Penal): art. 197 bis (unauthorized access), 197 ter (creating or obtaining tools for it), 264 and 264 bis (damage to data and systems) and 264 ter. In the EU, Directive 2013/40/EU.</p>
+        <p class="mt-2"><a href="agentes.html#agent-tools">Pentesting tools with local models →</a></p>
+      </div>
+    </div>`,
   speedMyths: [
     { myth: 'Fine-tuning makes a model run faster.', reality: 'False. Same size, same bytes per token, same speed. What speeds things up is fine-tuning a small model to replace a large one on a specific task, or training a draft for speculative decoding.' },
     { myth: 'The NPU is faster than the GPU.', reality: 'Almost never. On Strix Halo the NPU is 4–5 times slower than the iGPU, and on Intel it loses too. It is for saving power with small models, and not even that always.' },

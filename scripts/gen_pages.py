@@ -31,8 +31,8 @@ HEAD = """<!doctype html>
 """
 
 DATA = ["data/hardware.js", "data/models.js", "data/software.js", "data/services.js",
-        "data/vpns.js", "data/agents.js", "data/speed.js", "data/content.js",
-        "data/i18n/ui.js", "data/i18n/content-en.js", "data/i18n/en/hardware.js", "data/i18n/en/models.js", "data/i18n/en/services.js", "data/i18n/en/agents.js", "data/i18n/en/speed.js"]
+        "data/vpns.js", "data/agents.js", "data/speed.js", "data/security.js", "data/content.js",
+        "data/i18n/ui.js", "data/i18n/content-en.js", "data/i18n/en/hardware.js", "data/i18n/en/models.js", "data/i18n/en/services.js", "data/i18n/en/agents.js", "data/i18n/en/speed.js", "data/i18n/en/security.js"]
 CORE = ["assets/js/core.js", "assets/js/layout.js", "assets/js/sections.js"]
 
 def scripts(extra=()):
@@ -114,6 +114,12 @@ PAGES["modelos"] = dict(page="models", title="Modelos · privacy-diy", body=head
     <div class="card">
 """ + listblock("models") + """
     </div>
+    <section id="seguridad" class="pt-16">
+      <p class="kicker" data-i18n="security.kicker">Pentesting · Análisis de código</p>
+      <h2 class="section-title mt-1" data-i18n="security.title">Modelos para seguridad ofensiva y revisión de código</h2>
+      <div id="security-intro" class="card mt-6 text-sm"></div>
+      <div id="security-out" class="card mt-6"></div>
+    </section>
     <section id="sin-censura" class="pt-16">
       <p class="kicker">Abliterated · Uncensored</p>
       <h2 class="section-title mt-1" data-i18n="uncensored.title">Modelos sin censura</h2>
