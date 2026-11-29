@@ -65,7 +65,6 @@
       <div class="mx-auto max-w-7xl space-y-3 px-4 text-center">
         <nav class="flex flex-wrap justify-center gap-2">${links}</nav>
         <p>${esc(t('footer.privacy'))} · ${esc(t('footer.updated'))} <span data-updated></span></p>
-        <p id="aff-disclosure" class="hidden"></p>
         <p>${esc(t('footer.legal'))}</p>
       </div></footer>`;
   }
@@ -85,8 +84,6 @@
     if (PD.t(tk) !== tk) document.title = PD.t(tk) + ' · privacy-diy';
     const dk = 'desc.' + page, md = $('meta[name="description"]');
     if (md && PD.t(dk) !== dk) md.setAttribute('content', PD.t(dk));
-    const d = $('#aff-disclosure');
-    if (d && PD.AFF.enabled) { d.textContent = PD.lang === 'es' ? PD.AFF.disclosure : t('affDisclosure'); d.classList.remove('hidden'); }
   }
 
   // Búsqueda global entre páginas: lleva a la página con ?q= rellenado

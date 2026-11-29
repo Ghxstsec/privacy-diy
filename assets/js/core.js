@@ -4,7 +4,6 @@
   'use strict';
   const PD = (window.PD = window.PD || {});
   const D = (PD.D = window.DATA || {});
-  const AFF = (PD.AFF = window.AFFILIATES || { enabled: false, links: {}, stores: {} });
 
   // ---------- DOM y formato ----------
   const $ = (PD.$ = (s, r = document) => r.querySelector(s));
@@ -81,19 +80,8 @@
       .join(' ')}</span>`;
   };
 
-  // Enlace de compra: afiliado si está activado y configurado; si no, comparador neutro.
-  PD.buyLink = (id, query) => {
-    const l = AFF.enabled && AFF.links && AFF.links[id];
-    if (l && l.url) {
-      return `<a href="${esc(l.url)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn !py-1 !text-xs" data-aff="${esc(id)}">${esc(PD.t('buy'))}${l.store ? ' · ' + esc(l.store) : ''} <span class="badge-warn">${esc(PD.t('affiliate'))}</span></a>`;
-    }
-    if (AFF.enabled && query && AFF.stores) {
-      const s = Object.values(AFF.stores).find((x) => x.tag);
-      if (s) {
-        const url = s.template.replace('{q}', encodeURIComponent(query)).replace('{tag}', encodeURIComponent(s.tag));
-        return `<a href="${esc(url)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn !py-1 !text-xs">${esc(s.label)} <span class="badge-warn">${esc(PD.t('affiliate'))}</span></a>`;
-      }
-    }
+  // Enlace neutro a un comparador de precios (la web no usa enlaces de afiliado).
+  PD.priceLink = (query) => {
     if (!query) return '';
     const url = 'https://geizhals.eu/?fs=' + encodeURIComponent(query);
     return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow" class="btn !py-1 !text-xs" title="${esc(PD.t('compareTitle'))}">${esc(PD.t('compare'))} ↗</a>`;

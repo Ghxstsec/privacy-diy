@@ -4,7 +4,7 @@
  * `$values` traduce valores que vienen de los datos (categorías, usos, veredictos…). */
 window.I18N_UI = {
   es: {
-    sources: 'Fuentes', buy: 'Comprar', affiliate: 'afiliado', compare: 'Comparar precio', compareTitle: 'Comparador de precios (sin afiliado)',
+    sources: 'Fuentes', compare: 'Comparar precio', compareTitle: 'Comparador de precios',
     all: 'Todos', noResults: 'Sin resultados.', used: 'usado', unifiedMem: 'Memoria unificada', disk: 'Disco', code: 'código',
     payment: 'Pago', selfhostAlt: 'Alternativa self-host', selfhostable: 'Self-hostable', withSelfhostAlt: 'Con alternativa self-host',
     replaces: 'Sustituye a', offlineNoAccount: 'Offline · sin cuenta', careful: 'Ojo', noEmail: 'Sin email', activeShort: 'act.',
@@ -57,11 +57,11 @@ window.I18N_UI = {
 
   en: {
     skip: 'Skip to content',
-    sources: 'Sources', buy: 'Buy', affiliate: 'affiliate', compare: 'Compare prices', compareTitle: 'Price comparison (no affiliate)',
+    sources: 'Sources', compare: 'Compare prices', compareTitle: 'Price comparison',
     all: 'All', noResults: 'No results.', used: 'used', unifiedMem: 'Unified memory', disk: 'Disk', code: 'code',
     payment: 'Payment', selfhostAlt: 'Self-hosted alternative', selfhostable: 'Self-hostable', withSelfhostAlt: 'Has self-hosted alternative',
     replaces: 'Replaces', offlineNoAccount: 'Offline · no account', careful: 'Careful', noEmail: 'No email', activeShort: 'active',
-    searchLabel: 'Search', lang: 'Language', affDisclosure: 'Some links are affiliate links: if you buy through them the site earns a commission at no extra cost to you. It never changes a recommendation.',
+    searchLabel: 'Search', lang: 'Language',
     whereCpu: 'In RAM (CPU only)', whereUnified: 'Unified memory', whereVram: 'Fully in VRAM', whereOffload: 'Offload: ~{pct}% in VRAM',
     fitYes: 'Fits', fitYesShort: 'yes', fitOffload: 'Fits with RAM offload (slow)', fitOffloadShort: 'offload', fitNo: "Doesn't fit", fitNoShort: 'no',
     'nav.main': 'Main navigation', 'nav.menu': 'Menu', 'nav.group.ai': 'Local AI', 'nav.group.privacy': 'Privacy',

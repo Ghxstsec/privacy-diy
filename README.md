@@ -2,6 +2,7 @@
 
 Web estática sobre declouding, homelab e IA local: builds de PC por presupuesto, calculadora de memoria y tokens/s, catálogo de modelos y cuantizaciones, modelos sin censura, stack RAG, apps self-hosted, servicios sin KYC y VPNs orientadas al anonimato.
 
+- **Sin afiliados, sin cookies, sin analíticas.**
 - **Sin peticiones a terceros**: no usa CDN, fuentes externas ni analíticas. La CSP lo impone.
 - **Funciona abriendo `index.html` directamente** o desde cualquier hosting estático: GitHub Pages, Codeberg Pages o tu propio servidor/onion.
 
@@ -28,7 +29,6 @@ data/
   hardware.js           Componentes, precios, builds, perfiles de la calculadora
   models.js             Modelos, cuantizaciones, variantes sin censura
   software.js · services.js · vpns.js · content.js
-  affiliates.js         Configuración de afiliados (desactivada)
   i18n/ui.js            Textos de interfaz (es, en)
   i18n/content-en.js    Textos editoriales en inglés
   i18n/en/*.js          Traducciones de los datos al inglés
@@ -60,15 +60,10 @@ Las clases de Tailwind se escanean en `index.html`, `assets/js/**` y `data/**`.
 
 Edita `data/hardware.js`: los campos `eur`, `usedEur`, `usd` y `sources` de cada componente, los `eur` de las piezas de cada build y la fecha en `DATA.updated`. El total de cada build se calcula automáticamente. Para que una build se pueda abrir en el configurador, su campo `cfg` debe apuntar a ids del catálogo.
 
-## Afiliados
+## Sin afiliados
 
-En `data/affiliates.js`:
+La web no tiene enlaces de afiliado ni patrocinios. Los botones "Comparar precio" llevan a un comparador neutro (geizhals.eu).
 
-1. Pon `enabled: true`.
-2. Rellena `links['<id>'] = { url, store }`, donde `<id>` es el campo `id` de un componente, una VPN o un servicio.
-3. Opcionalmente, añade un `tag` de tienda para generar enlaces de búsqueda.
-
-Los enlaces de afiliado salen con `rel="sponsored nofollow"` y marcados como "afiliado". Las VPNs con veredicto "Evitar" nunca muestran enlace de afiliado: el código lo impide.
 
 ## Fiabilidad de los datos
 
@@ -85,3 +80,13 @@ El workflow `.github/workflows/pages.yml` compila el CSS y despliega la web en c
 Para activarlo, ve a **Settings → Pages → Build and deployment → Source** y elige **GitHub Actions**.
 
 GitHub Pages en un repositorio privado requiere un plan de pago (Pro/Team). Aun así, la web publicada será pública.
+
+## Contribuir
+
+Los precios caducan rápido. Si ves un dato desactualizado o erróneo, abre un issue o una pull request con la fuente.
+
+## Licencia
+
+- **Código** (`*.html`, `assets/`, `scripts/`): [MIT](LICENSE).
+- **Datos y textos** (`data/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Puedes reutilizarlos citando la fuente y con la misma licencia.
+

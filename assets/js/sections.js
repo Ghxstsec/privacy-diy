@@ -15,7 +15,7 @@
         const name = PD.tr('buildParts', b.id + ':' + i, 'name', p.name);
         return `<li class="py-2.5"><div class="flex items-baseline justify-between gap-3"><div class="min-w-0"><span class="mr-1.5 font-mono text-[10px] uppercase text-slate-500">${esc(tv(p.cat))}</span><span class="text-slate-100">${esc(name)}</span></div>
           <span class="whitespace-nowrap font-mono text-slate-100">${PD.eur(p.eur)}</span></div>
-          <div class="mt-1 flex items-center justify-between gap-3"><div class="min-w-0 text-xs text-slate-500">${p.used ? `<span class="badge-info mr-1">${esc(t('used'))}</span>` : ''}${esc(note || '')}</div><div class="shrink-0">${PD.buyLink(p.id, p.query || p.name)}</div></div></li>`;
+          <div class="mt-1 flex items-center justify-between gap-3"><div class="min-w-0 text-xs text-slate-500">${p.used ? `<span class="badge-info mr-1">${esc(t('used'))}</span>` : ''}${esc(note || '')}</div><div class="shrink-0">${PD.priceLink(p.query || p.name)}</div></div></li>`;
       })
       .join('');
     const runs = b.runs
@@ -24,7 +24,7 @@
     const alt = b.alt
       ? `<div class="mt-4 rounded-lg border border-dashed border-ink-600 p-4"><div class="kicker !text-slate-400">${esc(t('builds.alt'))}</div>
           <div class="mt-1 font-semibold text-slate-100">${esc(PD.tr('components', b.alt.id, 'name', b.alt.name))} — <span class="font-mono">${PD.eur(b.alt.eur)}</span></div>
-          <p class="mt-1 text-sm">${esc(PD.tr('builds', b.id, 'altWhy', b.alt.why))}</p><div class="mt-2">${PD.buyLink(b.alt.id, b.alt.query || b.alt.name)}</div></div>`
+          <p class="mt-1 text-sm">${esc(PD.tr('builds', b.id, 'altWhy', b.alt.why))}</p><div class="mt-2">${PD.priceLink(b.alt.query || b.alt.name)}</div></div>`
       : '';
     const caveats = f('builds', b, 'caveats');
     return `<article class="card flex flex-col" id="build-${esc(b.id)}">
@@ -80,7 +80,7 @@
             const note = f('components', c, 'note');
             return `<tr><td><span class="font-medium text-slate-100">${esc(f('components', c, 'name'))}</span>${c.spec ? `<div class="text-xs text-slate-500">${esc(f('components', c, 'spec'))}</div>` : ''}${note ? `<div class="max-w-md text-xs text-slate-400">${esc(note)}</div>` : ''}<div>${PD.sources(c.sources)}</div></td>
             <td><span class="chip">${esc(tv(c.cat))}</span></td><td class="font-mono">${c.mem ? PD.gb(c.mem) : '—'}</td><td class="font-mono">${c.bw ? c.bw + ' GB/s' : '—'}</td>
-            <td class="text-right font-mono">${PD.eur(c.eur)}</td><td class="text-right font-mono">${PD.eur(c.usedEur)}</td><td class="text-right font-mono">${PD.usd(c.usd)}</td><td class="text-right">${PD.buyLink(c.id, c.query || c.name)}</td></tr>`;
+            <td class="text-right font-mono">${PD.eur(c.eur)}</td><td class="text-right font-mono">${PD.eur(c.usedEur)}</td><td class="text-right font-mono">${PD.usd(c.usd)}</td><td class="text-right">${PD.priceLink(c.query || c.name)}</td></tr>`;
           })
           .join('')}</tbody></table></div>`,
     });
@@ -172,7 +172,7 @@
         <p class="text-sm">${esc(f('nokyc', s, 'note'))}</p>
         ${s.pay && s.pay.length ? `<div class="text-xs text-slate-400">${esc(t('payment'))}: ${s.pay.map((p) => esc(tv(p))).join(' · ')}</div>` : ''}
         ${s.alt ? `<div class="text-xs text-slate-400">${esc(t('selfhostAlt'))}: <span class="text-slate-200">${esc(s.alt)}</span></div>` : ''}
-        <div class="mt-auto flex items-center justify-between pt-1">${PD.sources(s.sources)}${PD.AFF.enabled && PD.AFF.links[s.id] ? PD.buyLink(s.id) : ''}</div>
+        <div class="mt-auto flex items-center justify-between pt-1">${PD.sources(s.sources)}</div>
       </article>`
         ),
     });
@@ -261,7 +261,7 @@
             ${fields.map((k) => `<dt class="text-slate-500">${esc(t('vpn.' + k))}</dt><dd class="${k === 'price' ? 'font-mono' : ''}">${esc(f('vpns', x, k))}</dd>`).join('')}
           </dl>
           ${f('vpns', x, 'notes') ? `<p class="text-xs text-slate-400">${esc(f('vpns', x, 'notes'))}</p>` : ''}
-          <div class="mt-auto flex items-center justify-between pt-1">${PD.sources(x.sources)}${x.verdict !== 'Evitar' && PD.AFF.enabled && PD.AFF.links[x.id] ? PD.buyLink(x.id) : ''}</div>
+          <div class="mt-auto flex items-center justify-between pt-1">${PD.sources(x.sources)}</div>
         </article>`
           )
           .join('')}</div>`,

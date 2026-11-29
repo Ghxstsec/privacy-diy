@@ -10,7 +10,7 @@ window.CONTENT.en = {
   nokycIntro:
     `We looked into nokyc.com and <strong class="text-slate-200">it is not a privacy directory</strong>: it's an affiliate site for no-verification casinos and betting. That's why we don't use it. The real reference directory is <a href="https://kycnot.me" target="_blank" rel="noopener noreferrer nofollow">kycnot.me</a> (open source, also available as a .onion). "No KYC" almost never means "never": many services ask for ID once you go over certain limits or get flagged. We note this for each one.`,
   vpnIntro:
-    `A VPN <strong class="text-slate-200">does not make you anonymous</strong>: it moves your trust from your ISP to the VPN company. So what matters here is who that company is and how much it knows about you: account without email, payment in cash or Monero, audits, open source clients and no sales tricks (countdown discounts, renewals at triple the price or self-owned review sites). For real anonymity, use Tor. No VPN marked "Avoid" will ever carry an affiliate link.`,
+    `A VPN <strong class="text-slate-200">does not make you anonymous</strong>: it moves your trust from your ISP to the VPN company. So what matters here is who that company is and how much it knows about you: account without email, payment in cash or Monero, audits, open source clients and no sales tricks (countdown discounts, renewals at triple the price or self-owned review sites). For real anonymity, use Tor. This site has no affiliate links: no VPN pays us.`,
   abliteration: `
     <p><strong class="text-slate-200">What it is:</strong> in an LLM, refusal to answer depends on a single "direction" in its internal activations (Arditi et al., 2024). <em>Abliteration</em> computes that direction and removes it from the weights, without retraining the model. <a href="https://huggingface.co/blog/mlabonne/abliteration" target="_blank" rel="noopener noreferrer nofollow">mlabonne's guide</a>.</p>
     <p><strong class="text-slate-200">Neutral fine-tune</strong> (Hermes, Dolphin): instead of removing that direction, the model is retrained so it doesn't refuse. It usually preserves reasoning and tool use better.</p>
@@ -69,6 +69,6 @@ window.CONTENT.en = {
     `Speeds (tok/s): taken from public llama.cpp / community benchmarks where available (linked in each build). The calculator uses the theoretical bandwidth-based formula with 55–75% efficiency; it's for comparing, not for promising.`,
     `Model memory: weight size = parameters × bits per weight ÷ 8, checked against real file sizes of published GGUFs. KV cache depends on the architecture (layers, KV heads, hybrid attention) and is estimated per model when data is available.`,
     `No-KYC services and VPNs: verified against their official websites and kycnot.me. Policies change without notice: always check the terms before paying.`,
-    `Affiliates: the system is ready but turned off. If it is turned on, every link will be marked and no recommendation will change. VPNs marked "Avoid" will never carry an affiliate link.`,
+    `No affiliates or sponsors: no link on this site earns a commission, and the "Compare prices" links go to a neutral price comparison site (geizhals.eu). The code and data are open: if you spot a mistake, open an issue or a pull request.`,
   ],
 };

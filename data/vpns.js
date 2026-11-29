@@ -1,6 +1,6 @@
 /* VPNs evaluadas para anonimato real. Revisado: 2026-11-28.
  * "(verificar)" = dato con fuentes contradictorias o no confirmado en web oficial.
- * Regla: las marcadas "Evitar" nunca llevarán enlace de afiliado. */
+ */
 window.DATA = window.DATA || {};
 window.DATA.vpns = [
   {

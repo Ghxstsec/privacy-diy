@@ -30,7 +30,7 @@ HEAD = """<!doctype html>
 </html>
 """
 
-DATA = ["data/affiliates.js", "data/hardware.js", "data/models.js", "data/software.js", "data/services.js",
+DATA = ["data/hardware.js", "data/models.js", "data/software.js", "data/services.js",
         "data/vpns.js", "data/content.js",
         "data/i18n/ui.js", "data/i18n/content-en.js", "data/i18n/en/hardware.js", "data/i18n/en/models.js", "data/i18n/en/services.js"]
 CORE = ["assets/js/core.js", "assets/js/layout.js", "assets/js/sections.js"]
