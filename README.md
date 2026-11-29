@@ -73,13 +73,36 @@ Revisado el 28 de noviembre de 2026.
 - Los precios de RAM y GPU cambian a diario.
 - Las velocidades "medido" vienen de benchmarks públicos de llama.cpp; las "estimado", de la fórmula de ancho de banda calibrada con esos benchmarks.
 
-## Publicar en GitHub Pages
+## Publicar
 
-El workflow `.github/workflows/pages.yml` compila el CSS y despliega la web en cada push a `main`.
+`npm run build:site` genera `_site/`: sólo lo que se publica, con las cabeceras de seguridad.
 
-Para activarlo, ve a **Settings → Pages → Build and deployment → Source** y elige **GitHub Actions**.
+### Cloudflare Pages (recomendado)
 
-GitHub Pages en un repositorio privado requiere un plan de pago (Pro/Team). Aun así, la web publicada será pública.
+Funciona con repos privados, es gratis, no tiene límite de tráfico y permite uso comercial.
+
+1. dash.cloudflare.com → Workers & Pages → Create → Pages → **Connect to Git** → elige este repo.
+2. Rellena:
+   - Framework preset: `None`
+   - Build command: `npm run build:site`
+   - Build output directory: `_site`
+3. Deploy. Cada push a `main` se publica solo, y cada pull request tiene su propia URL de vista previa.
+
+Las cabeceras (CSP, `no-referrer`, HSTS…) salen de `_headers`. No actives Cloudflare Web Analytics: la web promete cero analíticas.
+
+### Vercel
+
+vercel.com → Add New → Project → importa el repo. `vercel.json` ya define el build, la carpeta de salida y las cabeceras.
+
+El plan gratuito (Hobby) es sólo para uso no comercial.
+
+### GitHub Pages
+
+Es gratis si el repo es público.
+
+1. Settings → Pages → Source: **GitHub Actions**.
+2. Lanza el workflow "Deploy to GitHub Pages" a mano, o vuelve a activar su disparador `push`.
+
 
 ## Contribuir
 
