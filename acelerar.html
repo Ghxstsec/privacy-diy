@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acelerar · privacy-diy</title>
+  <meta name="description" content="Builds de PC para IA local, calculadora de tokens/s, modelos, servicios sin KYC, self-hosting y VPNs honestas. Sin cuentas, sin trackers." />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Sin fuentes, scripts ni analíticas de terceros: la página no hace ninguna petición externa. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090c'/%3E%3Cpath d='M9 22V10h7a4 4 0 010 8h-4' stroke='%23a3e635' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="speed">
+  <a href="#main" class="btn sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50" data-i18n="skip">Saltar al contenido</a>
+  <div id="site-header"></div>
+  <main id="main" class="mx-auto max-w-7xl px-4">
+    <section class="pb-6 pt-12">
+      <p class="kicker" data-i18n="page.speed.kicker">Rendimiento</p>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl" data-i18n="page.speed.title">Cómo sacar más velocidad a tu hardware</h1>
+      <p class="mt-3 max-w-3xl text-slate-400" data-i18n="page.speed.intro">Qué técnicas dan velocidad de verdad en mini PCs, Macs y GPUs, cuánto dan medido y a cambio de qué. Spoiler: el fine-tuning por sí solo no acelera un modelo.</p>
+    </section>
+    <div id="speed-myths" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4"></div>
+    <section id="speed-techniques" class="pt-12">
+      <h2 class="section-title" data-i18n="speed.techTitle">Técnicas y cuánto aportan</h2>
+      <div id="speedtech" data-primary class="mt-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center"><input data-search type="search" class="input sm:max-w-sm" aria-label="Buscar" data-i18n-attr="aria-label:searchLabel" /><span data-count class="font-mono text-xs text-slate-500"></span></div>
+        <div data-filters class="mt-3 space-y-2"></div>
+        <div data-out class="mt-4"></div>
+      </div>
+    </section>
+    <section id="speed-recipes" class="pt-12">
+      <h2 class="section-title" data-i18n="speed.recipesTitle">Recetas por hardware</h2>
+      <div id="speed-recipes-out" class="mt-6 grid gap-6 lg:grid-cols-2"></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="data/hardware.js"></script>
+  <script src="data/models.js"></script>
+  <script src="data/software.js"></script>
+  <script src="data/services.js"></script>
+  <script src="data/vpns.js"></script>
+  <script src="data/agents.js"></script>
+  <script src="data/speed.js"></script>
+  <script src="data/content.js"></script>
+  <script src="data/i18n/ui.js"></script>
+  <script src="data/i18n/content-en.js"></script>
+  <script src="data/i18n/en/hardware.js"></script>
+  <script src="data/i18n/en/models.js"></script>
+  <script src="data/i18n/en/services.js"></script>
+  <script src="data/i18n/en/agents.js"></script>
+  <script src="data/i18n/en/speed.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/sections.js"></script>
+</body>
+</html>

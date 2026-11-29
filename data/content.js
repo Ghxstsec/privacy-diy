@@ -2,6 +2,12 @@
  * como window.CONTENT.<lang> = { ...mismas claves... }. */
 window.CONTENT = window.CONTENT || {};
 window.CONTENT.es = {
+  speedMyths: [
+    { myth: 'El fine-tuning hace que un modelo vaya más rápido.', reality: 'Falso. Mismo tamaño, mismos bytes por token, misma velocidad. Lo que acelera es afinar un modelo pequeño para sustituir a uno grande en una tarea concreta, o entrenar un borrador para la decodificación especulativa.' },
+    { myth: 'La NPU es más rápida que la gráfica.', reality: 'Casi nunca. En Strix Halo la NPU va 4–5 veces más lenta que la iGPU, y en Intel también pierde. Sirve para ahorrar energía con modelos pequeños, y ni eso siempre.' },
+    { myth: 'Juntar dos mini PCs duplica la velocidad.', reality: 'Repartir por capas suma memoria, no velocidad (suele ir más lento). Con paralelo de tensores y un enlace muy rápido (RDMA por Thunderbolt 5) se gana un +20–60 % como mucho.' },
+    { myth: 'La decodificación especulativa siempre da 2–3×.', reality: 'Sólo en modelos densos y en tareas predecibles (editar código, RAG). En MoE da +20–30 %, con texto de razonamiento poco, y un borrador separado puede ir un 70 % más lento.' },
+  ],
   agentsGuide: `
     <div class="grid gap-6 md:grid-cols-3">
       <div>

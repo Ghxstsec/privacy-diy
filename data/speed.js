@@ -1,0 +1,295 @@
+/* Técnicas para acelerar LLMs locales, con cifras medidas. Revisado: 2026-11-29.
+ * gain: 'alta' (≥1,5×) | 'media' (+15–50 % o sólo en ciertos casos) | 'baja' (<15 %, inconsistente o experimental)
+ *       | 'capacidad' (permite modelos más grandes, no más tok/s).
+ * Regla de fondo: generar tokens para un usuario está limitado por el ancho de banda de memoria.
+ * Sólo acelera leer menos bytes por token, sacar más tokens por lectura, usar mejor el ancho de banda
+ * o no repetir trabajo. */
+window.DATA = window.DATA || {};
+
+const SH_BENCH = 'https://github.com/hogeheer499-commits/strix-halo-guide/blob/main/BENCHMARKS.md';
+const SH_WIN = 'https://github.com/ihanesman/strix-halo-windows-llm-bench';
+const MTP_PR = 'https://github.com/ggml-org/llama.cpp/pull/22673';
+const DFLASH_PR = 'https://github.com/ggml-org/llama.cpp/pull/22105';
+const SPEC_DOC = 'https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md';
+const RTX3090_SPEC = 'https://github.com/thc1006/qwen3.6-speculative-decoding-rtx3090';
+
+window.DATA.speedTechniques = [
+  // ---------- Decodificación especulativa ----------
+  {
+    id: 'mtp', name: 'MTP (multi-token prediction)', cat: 'Decodificación', gain: 'alta', hw: ['GPU NVIDIA', 'Mini PC / unificada'],
+    what: 'Algunos modelos (Qwen3.6/3.8, DeepSeek V4, GLM) traen "cabezas" que predicen varios tokens a la vez. El modelo principal los verifica en una sola pasada: el resultado es idéntico, pero más rápido.',
+    speedup: 'Densos: Qwen3.6-27B en RTX 3090, de 23 a 42,5 tok/s (1,85×); en Strix Halo, de 12 a 22–25 tok/s. MoE: Qwen3.6-35B-A3B, sólo +23 %.',
+    quality: 'Ninguna: con verificación estándar la salida es la misma.',
+    tools: 'llama.cpp: --spec-type draft-mtp --spec-draft-n-max 2 (necesita un GGUF "MTP"). También vLLM y SGLang.',
+    caveats: 'Sólo para un usuario (n_parallel=1). El procesado del prompt baja a la mitad. En Mac con llama.cpp va más lento (0,74–0,97×).',
+    sources: [MTP_PR, RTX3090_SPEC, 'https://github.com/zenkai-throttle/usb4-tp-strixhalo'],
+  },
+  {
+    id: 'dflash', name: 'DFlash (borrador por difusión)', cat: 'Decodificación', gain: 'alta', hw: ['GPU NVIDIA', 'Mini PC / unificada'],
+    what: 'Un pequeño modelo de difusión propone un bloque entero de tokens y el modelo grande lo verifica. Entró en llama.cpp en junio de 2026.',
+    speedup: 'DGX Spark + Qwen3.6-27B: 2,69× de media (4,07× en RAG). Qwen3-8B con código: hasta 8×, pero sólo 1,77× si el modelo "piensa". RTX 3090 + 35B-A3B (MoE): +26 %.',
+    quality: 'Ninguna con verificación estándar.',
+    tools: 'llama.cpp: --spec-type draft-dflash (necesita el drafter del modelo). vLLM y SGLang. Ollama: DFlash2 en MLX.',
+    caveats: 'Con gpt-oss-20b va de 0,61× a 1,27×: a menudo más lento si razona. Los caminos Vulkan y ROCm están menos probados.',
+    sources: [DFLASH_PR, RTX3090_SPEC],
+  },
+  {
+    id: 'ngram', name: 'N-gram / prompt lookup', cat: 'Decodificación', gain: 'media', hw: ['GPU NVIDIA', 'GPU AMD', 'Mini PC / unificada', 'Mac', 'CPU / ARM'],
+    what: 'Busca en el propio contexto trozos de texto que se repiten y los propone como borrador. No necesita ningún modelo extra.',
+    speedup: 'Reescribir un fichero existente: hasta 6,19×. Código nuevo: 0,97× (nada). Strix Halo: +11 %. En RTX 3090 + MoE, entre −0,3 % y −19 % según la variante.',
+    quality: 'Ninguna.',
+    tools: 'llama.cpp: --spec-type ngram-map-k4v (o --spec-default).',
+    caveats: 'Sólo compensa cuando la respuesta copia mucho del contexto (editar código, refactorizar, rellenar plantillas).',
+    sources: [SPEC_DOC, 'https://sotaaz.com/post/spec-decode-by-task-en', SH_WIN],
+  },
+  {
+    id: 'draft-model', name: 'Modelo borrador separado', cat: 'Decodificación', gain: 'baja', hw: ['GPU NVIDIA', 'GPU AMD'],
+    what: 'La técnica clásica: un modelo pequeño de la misma familia (0,5–1B) propone tokens y el grande los verifica.',
+    speedup: 'En RTX 3090 con Qwen3.6-35B-A3B (MoE) y un borrador de 0,8B: −73 % (mucho más lento). Con modelos densos grandes puede ayudar, pero MTP y DFlash suelen ganarle.',
+    quality: 'Ninguna.',
+    tools: 'llama.cpp: -md <borrador.gguf>. LM Studio. mlx-lm.',
+    caveats: 'Ocupa VRAM extra. En los MoE con pocos parámetros activos casi siempre es una pérdida.',
+    sources: [RTX3090_SPEC],
+  },
+  {
+    id: 'eagle3', name: 'EAGLE-3', cat: 'Decodificación', gain: 'media', hw: ['GPU NVIDIA'],
+    what: 'Una pequeña cabeza entrenada sobre las activaciones del modelo predice los siguientes tokens. Es lo estándar en servidores.',
+    speedup: 'Gemma-4-31B: 1,72× en chat y 1,48× en código (SGLang, un usuario).',
+    quality: 'Ninguna.',
+    tools: 'vLLM, SGLang (SpecForge para entrenar cabezas), llama.cpp: --spec-type draft-eagle3.',
+    caveats: 'Las cabezas publicadas se entrenaron con 8 GPUs H200. Entrenar la tuya en una GPU de 24 GB no es práctico con modelos grandes.',
+    sources: ['https://huggingface.co/blog/lujangusface/tw-eagle3-gemma4', 'https://arxiv.org/pdf/2603.18567'],
+  },
+  // ---------- Modelo ----------
+  {
+    id: 'distill', name: 'Fine-tuning de un modelo pequeño especializado', cat: 'Modelo', gain: 'alta', hw: ['GPU NVIDIA', 'GPU AMD', 'Mini PC / unificada', 'Mac', 'CPU / ARM'],
+    what: 'Esto es lo que suele haber detrás de "le sacan velocidad con fine-tuning". No acelera el modelo: lo que haces es entrenar uno de 0,3–4B para una tarea concreta (llamar a tus herramientas, clasificar, extraer datos) y usarlo en lugar de uno de 30–120B.',
+    speedup: 'Llama-3.2-1B afinado para comandos git: 0,90 frente a 0,92 del modelo maestro de 120B (el 1B base sacaba 0,00). En Strix Halo, un 1–4B va a 100–266 tok/s frente a ~5 tok/s de un 70B denso.',
+    quality: 'Igual o mejor que el modelo grande en esa tarea concreta; mucho peor fuera de ella.',
+    tools: 'Unsloth (QLoRA: un 27B cabe en 24 GB), MLX LoRA en Mac (un 9B, ~2 h en un M4 Max), toolboxes ROCm para Strix Halo (más lento que una 3090).',
+    caveats: 'Necesitas datos: el método típico parte de ~100 ejemplos y genera ~10.000 sintéticos con un modelo grande. Fuera de su tarea, el modelo pequeño falla.',
+    sources: ['https://huggingface.co/distil-labs/Distil-gitara-v2-Llama-3.2-1B-Instruct', 'https://arxiv.org/pdf/2405.00732', 'https://unsloth.ai/docs/models/qwen3.8/train', 'https://insiderllm.com/guides/fine-tuning-mac-lora-mlx/'],
+  },
+  {
+    id: 'moe-small-active', name: 'Elegir MoE con pocos parámetros activos', cat: 'Modelo', gain: 'alta', hw: ['Mini PC / unificada', 'Mac', 'CPU / ARM', 'GPU NVIDIA', 'GPU AMD'],
+    what: 'En un MoE, cada token sólo lee los expertos activos (p. ej. 3B de 35B). En equipos con poco ancho de banda es, de lejos, lo que más velocidad da.',
+    speedup: 'Strix Halo: Llama 70B denso a 4,8 tok/s; Qwen3.6-35B-A3B a 77; gpt-oss-120b a 55,6; LFM2.5-8B-A1B a 176. Raspberry Pi 5: Qwen3-30B-A3B a ~8 tok/s frente a 4,9 de un 3B denso.',
+    quality: 'Un MoE de 35B-A3B rinde como un denso de ~14–20B, pero va 5–15 veces más rápido.',
+    tools: 'Cualquier motor. Con poca VRAM: llama.cpp --n-cpu-moe N.',
+    caveats: 'Ocupa la memoria del modelo completo: el 35B-A3B necesita ~21 GB aunque sólo lea 3B por token.',
+    sources: [SH_BENCH, 'https://github.com/geerlingguy/ai-benchmarks'],
+  },
+  {
+    id: 'minitron', name: 'Poda + destilación (estilo Minitron)', cat: 'Modelo', gain: 'alta', hw: ['GPU NVIDIA', 'Mini PC / unificada', 'CPU / ARM'],
+    what: 'Recortar capas o anchura de un modelo y reentrenarlo (destilación) para recuperar calidad. Es como NVIDIA obtiene modelos pequeños a partir de grandes.',
+    speedup: 'Llama-3.1-Minitron 4B frente a Llama-3.1-8B: 2,7× (poda en profundidad) o 1,8× (en anchura), según NVIDIA.',
+    quality: 'Pierde algo frente al original, pero gana mucho frente a entrenar desde cero.',
+    tools: 'NVIDIA NeMo / Model Optimizer. Para el usuario final: descargar modelos ya podados (Nemotron Nano, Minitron).',
+    caveats: 'Hacerlo tú requiere cientos de miles de millones de tokens de reentrenamiento: no es un proyecto casero. Podar capas sin destilar destroza la calidad.',
+    sources: ['https://developer.nvidia.com/blog/how-to-prune-and-distill-llama-3-1-8b-to-an-nvidia-llama-3-1-minitron-4b-model'],
+  },
+  {
+    id: 'reap', name: 'REAP (poda de expertos MoE)', cat: 'Modelo', gain: 'capacidad', hw: ['Mini PC / unificada', 'Mac', 'GPU NVIDIA'],
+    what: 'Cerebras elimina hasta el 50 % de los expertos menos usados de un MoE. El modelo ocupa la mitad y la calidad en código apenas cambia.',
+    speedup: 'Ninguna en tok/s: los parámetros activos por token son los mismos. Lo que ganas es meter un modelo más grande en tu memoria (p. ej. GLM-4.5-Air o Qwen3-Coder REAP).',
+    quality: 'Qwen3-30B-A3B al 50 %: conserva el 95,9 %. En código pierde ≤2 %; en tareas de agente y fuera del código, más.',
+    tools: 'Checkpoints REAP ya publicados (GGUF de la comunidad). Funcionan en cualquier motor.',
+    caveats: 'Úsalo para que el modelo quepa, no para que vaya más rápido.',
+    sources: ['https://github.com/CerebrasResearch/reap', 'https://arxiv.org/pdf/2510.13999'],
+  },
+  {
+    id: 'hybrid-attn', name: 'Arquitecturas híbridas (atención lineal / Mamba)', cat: 'Modelo', gain: 'media', hw: ['Mini PC / unificada', 'Mac', 'GPU NVIDIA', 'GPU AMD'],
+    what: 'Qwen3.5/3.6/3.8 (Gated DeltaNet), Nemotron 3 (Mamba-2) y LFM2/3 sólo guardan KV cache en unas pocas capas. Están diseñados para no hundirse con contextos largos.',
+    speedup: 'Strix Halo, Qwen3.6-35B-A3B: conserva el ~68 % de la velocidad de prompt a 64K y genera a 51 tok/s con 32K de contexto y a 41 con 64K.',
+    quality: 'A la par con los transformers clásicos de su tamaño.',
+    tools: 'llama.cpp, vLLM, SGLang, MLX (soporte reciente: usa versiones actuales).',
+    caveats: 'La cifra de NVIDIA de "3,3×" para Nemotron 3 Nano es en H200 con muchos usuarios a la vez, no en casa. La caché de prompts funciona peor con estos modelos.',
+    sources: [SH_BENCH, 'https://arxiv.org/html/2512.20848v1'],
+  },
+  // ---------- Cuantización ----------
+  {
+    id: 'quant-choice', name: 'Elegir bien la cuantización', cat: 'Cuantización', gain: 'media', hw: ['Mini PC / unificada', 'CPU / ARM', 'GPU AMD'],
+    what: 'No todas las cuantizaciones de 4 bits van igual de rápido: los formatos más simples tienen kernels más rápidos en algunos backends.',
+    speedup: 'Strix Halo, Qwen3.6-35B-A3B: Q4_0 a 81,3 tok/s frente a 62,6 de UD-Q4_K_M (+30 %).',
+    quality: 'Q4_0 pierde algo más de calidad que las K-quants o las dinámicas de Unsloth.',
+    tools: 'llama.cpp y derivados.',
+    caveats: 'Haz una prueba con llama-bench en tu equipo: lo que gana en Vulkan puede perder en CUDA.',
+    sources: [SH_BENCH],
+  },
+  {
+    id: 'qat', name: 'QAT (entrenado para 4 bits)', cat: 'Cuantización', gain: 'baja', hw: ['GPU NVIDIA', 'GPU AMD', 'Mini PC / unificada', 'Mac', 'CPU / ARM'],
+    what: 'El modelo se entrena sabiendo que se va a cuantizar (Gemma 4 QAT; gpt-oss viene así en MXFP4). La ventaja es la calidad a 4 bits, no la velocidad.',
+    speedup: '~9 % frente a un Q4 normal (dato sin verificar). Strix Halo: Gemma 4 26B-A4B QAT UD-Q4_K_XL a 74,8 tok/s.',
+    quality: 'Mejor que cuantizar después. Ojo: una conversión ingenua a Q4_0 del 26B-A4B dio peor resultado que las cuantizaciones dinámicas de Unsloth.',
+    tools: 'llama.cpp, Ollama, LM Studio, MLX.',
+    caveats: 'Úsalo por calidad: no esperes un salto de velocidad.',
+    sources: ['https://blog.google/innovation-and-ai/technology/developers-tools/quantization-aware-training-gemma-4/', 'https://unsloth.ai/docs/models/gemma-4/qat'],
+  },
+  {
+    id: 'nvfp4', name: 'NVFP4 (Blackwell)', cat: 'Cuantización', gain: 'media', hw: ['GPU NVIDIA'],
+    what: 'Formato de 4 bits con soporte en hardware en las RTX 50 y en DGX Spark.',
+    speedup: 'Procesado del prompt: +24 % (DGX Spark) a +40 % (RTX 5090) frente a Q4_K_M. Generación: más o menos igual.',
+    quality: 'Similar a Q4_K (perplejidad 4,628 frente a 4,624).',
+    tools: 'llama.cpp (ruta FP4 nativa), vLLM, TensorRT-LLM.',
+    caveats: 'El "2,5×" de NVIDIA combina NVFP4 con EAGLE-3 y lo compara con FP8. Sólo sirve en GPUs Blackwell.',
+    sources: ['https://openclawdc.com/blog/nvfp4-vs-q4-k-m/', 'https://www.theregister.com/2026/01/05/nvidia_dgx_spark_speed/'],
+  },
+  {
+    id: 'bitnet', name: 'BitNet b1.58 / modelos ternarios', cat: 'Cuantización', gain: 'baja', hw: ['CPU / ARM'],
+    what: 'Modelos entrenados desde cero con pesos de -1, 0 y 1. Muy rápidos en CPU.',
+    speedup: 'Falcon-E (ternario): ~24 tok/s en la CPU de un portátil, según la comunidad.',
+    quality: 'Sólo existen modelos de hasta 2–3B (BitNet b1.58 2B4T, Falcon-E 1B/3B). Nada competitivo en tamaños mayores.',
+    tools: 'bitnet.cpp; llama.cpp (TQ1_0/TQ2_0).',
+    caveats: 'El famoso "100B a 5–7 tok/s en CPU" es una proyección: ese modelo no existe.',
+    sources: ['https://github.com/microsoft/BitNet', 'https://falcon-lm.github.io/blog/falcon-edge'],
+  },
+  // ---------- Runtime ----------
+  {
+    id: 'strix-backend', name: 'Strix Halo: backend, ubatch y flash attention', cat: 'Runtime', gain: 'media', hw: ['Mini PC / unificada'],
+    what: 'En Strix Halo, la misma build puede ir el doble o la mitad según el backend y los parámetros.',
+    speedup: 'Generación: Vulkan 97 tok/s frente a 74 de ROCm (Qwen3-Coder-30B-A3B). Prompt: ROCm con -ub 256, +44–57 %. Quitar -fa cuesta un 55–61 % del prompt en ROCm. Actualizar llama.cpp dio +25 % en unos meses.',
+    quality: 'Ninguna.',
+    tools: 'llama.cpp con -fa 1. Vulkan (RADV) con -ub 512; ROCm con -ub 256. Toolboxes de kyuz0. Lemonade.',
+    caveats: 'Que AMDVLK pise a RADV sin avisar provocó falsas "regresiones": comprueba qué driver Vulkan usas.',
+    sources: [SH_BENCH, SH_WIN, 'https://github.com/kyuz0/amd-strix-halo-toolboxes'],
+  },
+  {
+    id: 'mlx', name: 'Mac: MLX frente a llama.cpp', cat: 'Runtime', gain: 'media', hw: ['Mac'],
+    what: 'MLX es el framework de Apple. Suele generar más rápido; llama.cpp suele procesar antes el prompt.',
+    speedup: 'M4 con 24 GB, Qwen3.5-9B: MLX 21,3 frente a 17,5 tok/s de llama.cpp. En prompt, llama.cpp fue 1,7–2,2× más rápido en un M2 Pro.',
+    quality: 'Ninguna (comparando cuantizaciones equivalentes).',
+    tools: 'mlx-lm, LM Studio (backend MLX), Ollama (MLX en versiones recientes).',
+    caveats: 'Para modelos grandes, sube el límite de memoria de la GPU: sudo sysctl iogpu.wired_limit_mb=… (se pierde al reiniciar).',
+    sources: ['https://computingforgeeks.com/ollama-lm-studio-mlx-mac/', 'https://modelpiper.com/blog/iogpu-wired-limit-mb-mac'],
+  },
+  {
+    id: 'moe-offload', name: 'Offload de expertos a RAM (--n-cpu-moe, ik_llama.cpp)', cat: 'Runtime', gain: 'capacidad', hw: ['GPU NVIDIA', 'GPU AMD'],
+    what: 'La atención y las capas densas van en la GPU y los expertos del MoE en la RAM. Así cabe un modelo mayor que tu VRAM sin hundir la velocidad.',
+    speedup: 'Permite, por ejemplo, gpt-oss-120b con una GPU de 24 GB y 64 GB de RAM (~15–25 tok/s estimado). ik_llama.cpp dice ganar ~20 % adicional en estos casos (varía según la carga).',
+    quality: 'Ninguna.',
+    tools: 'llama.cpp: --n-cpu-moe N o -ot ".ffn_.*_exps.=CPU". ik_llama.cpp.',
+    caveats: 'La velocidad depende de la RAM: DDR5 de doble canal (~90 GB/s) es el mínimo razonable.',
+    sources: ['https://github.com/ikawrakow/ik_llama.cpp'],
+  },
+  {
+    id: 'kv-quant', name: 'Cuantizar la KV cache', cat: 'Runtime', gain: 'baja', hw: ['GPU NVIDIA', 'GPU AMD', 'Mini PC / unificada', 'Mac'],
+    what: 'Guardar la caché de contexto en 8 o 4 bits en vez de 16: ahorra memoria con contextos largos.',
+    speedup: 'Strix Halo con 64K: q4_0 sube la generación de 41,4 a 51,3 tok/s, pero el prompt baja de 932 a 750.',
+    quality: 'q8_0 sale casi gratis en Qwen, pero no en Gemma 26B-A4B (KL 0,377). q4_0 es arriesgado y empeora el tool calling.',
+    tools: 'llama.cpp: -ctk q8_0 -ctv q8_0 (requiere -fa).',
+    caveats: 'En memoria unificada puede que ni siquiera ahorre RAM. No es una mejora gratuita.',
+    sources: ['https://localbench.substack.com/p/kv-cache-quantization-benchmark', SH_BENCH],
+  },
+  // ---------- Caché ----------
+  {
+    id: 'prompt-cache', name: 'Caché de prompts y reutilización de KV', cat: 'Caché', gain: 'alta', hw: ['GPU NVIDIA', 'GPU AMD', 'Mini PC / unificada', 'Mac', 'CPU / ARM'],
+    what: 'Reutilizar el contexto ya procesado (system prompt, herramientas, documentos) en lugar de volver a calcularlo en cada mensaje. Es la mayor mejora para agentes y RAG en equipos con prompt lento.',
+    speedup: 'RTX 3090, modelo de 27B con 100K de contexto: el prompt de cada mensaje baja de más de 1 minuto a ~0,2 s restaurando el slot. La generación no cambia.',
+    quality: 'Ninguna.',
+    tools: 'llama.cpp: reutilización de prefijo por defecto, --cache-reuse 256, --slot-save-path con /slots?action=save|restore. vLLM y SGLang: prefix caching automático.',
+    caveats: 'Pon lo fijo al principio del prompt: cualquier cambio invalida todo lo que viene detrás. Con modelos híbridos o de ventana deslizante (Qwen3.5+, Gemma) a veces se reprocesa todo.',
+    sources: ['https://github.com/ggml-org/llama.cpp/discussions/20572', 'https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md'],
+  },
+  {
+    id: 'parallel-slots', name: 'Varias peticiones en paralelo (-np)', cat: 'Caché', gain: 'media', hw: ['GPU NVIDIA', 'GPU AMD', 'Mini PC / unificada', 'Mac'],
+    what: 'Atender varias peticiones a la vez aprovecha la potencia de cálculo que sobra mientras se espera a la memoria.',
+    speedup: 'Strix Halo con una carga de agente: el tiempo total bajó de 605 s a 402 s con -np 2. Cada petición no va más rápido, pero se terminan más a la vez.',
+    quality: 'Ninguna.',
+    tools: 'llama.cpp -np N; vLLM y SGLang lo hacen solos.',
+    caveats: 'Cada slot reparte el contexto total. No se puede combinar con MTP en llama.cpp.',
+    sources: [SH_WIN],
+  },
+  // ---------- Hardware ----------
+  {
+    id: 'npu', name: 'Usar la NPU', cat: 'Hardware', gain: 'baja', hw: ['NPU'],
+    what: 'Los Ryzen AI, Intel Core Ultra y los chips de Apple traen NPU. Sirve para ahorrar energía con modelos pequeños, no para ir más rápido.',
+    speedup: 'Strix Halo: la NPU va a 12 tok/s con Gemma 4 E4B, frente a 53,6 de la iGPU (4,5× más lenta). Intel Lunar Lake: NPU 25 frente a 36 de la GPU. El Neural Engine de Apple sólo se acerca a la GPU combinado con decodificación especulativa.',
+    quality: 'Ninguna, pero con modelos pequeños o de contexto limitado (16K en el ANE).',
+    tools: 'Lemonade + FastFlowLM (AMD), OpenVINO GenAI (Intel), ANEMLL / Anemone (Apple).',
+    caveats: 'Ni siquiera es siempre más eficiente: una prueba en Strix Halo midió más tokens por julio en la iGPU que en la NPU.',
+    sources: ['https://github.com/huppiflupp/strix-halo-npu-linux', 'https://zenn.dev/jkudo/articles/ae85d7d099e672', 'https://github.com/vakharwalad23/Anemone'],
+  },
+  {
+    id: 'cluster-pipeline', name: 'Clúster por capas (RPC, exo sin RDMA)', cat: 'Escalado', gain: 'capacidad', hw: ['Mini PC / unificada', 'Mac', 'CPU / ARM'],
+    what: 'Repartir las capas del modelo entre varios equipos. Cada uno trabaja por turnos.',
+    speedup: 'Ninguna: igual o peor que un solo equipo. 2× Strix Halo por USB4: 11,2 tok/s frente a 12,3 de uno solo. 4× M3 Ultra con llama.cpp RPC: de 17,2 a 15,2.',
+    quality: 'Ninguna.',
+    tools: 'llama.cpp RPC, exo, distributed-llama.',
+    caveats: 'Úsalo sólo para que quepa un modelo que no entra en un equipo.',
+    sources: ['https://github.com/zenkai-throttle/usb4-tp-strixhalo', 'https://jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5'],
+  },
+  {
+    id: 'cluster-tp', name: 'Clúster en paralelo de tensores (RDMA por TB5, USB4)', cat: 'Escalado', gain: 'media', hw: ['Mac', 'Mini PC / unificada'],
+    what: 'Todos los equipos trabajan a la vez en cada capa. Sólo funciona con un enlace de latencia bajísima.',
+    speedup: '4× Mac Studio M3 Ultra con exo y RDMA por Thunderbolt 5, Qwen3-235B: de 19,5 a 31,9 tok/s (+64 %). 2× Strix Halo por USB4 con parches de kernel: de 12,3 a 15,5 (+26 %); sin ellos, −26 %.',
+    quality: 'Ninguna.',
+    tools: 'exo 1.0 + macOS 26.2 o superior (RDMA por TB5). Parches experimentales para Strix Halo.',
+    caveats: 'Nunca escala de forma lineal. TB5 exige cables en malla completa (no hay switch), así que el límite práctico son 4 Macs. Con MTP, el clúster de 2 Strix Halo apenas ganó un 7 % a uno solo.',
+    sources: ['https://jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5', 'https://github.com/zenkai-throttle/usb4-tp-strixhalo'],
+  },
+  {
+    id: 'diffusion', name: 'LLMs de difusión', cat: 'Modelo', gain: 'baja', hw: ['GPU NVIDIA', 'GPU AMD'],
+    what: 'Generan bloques de texto refinando en paralelo en lugar de token a token (DiffusionGemma 26B-A4B, LLaDA, Dream).',
+    speedup: 'Google habla de ~4× y 700+ tok/s en una RTX 5090 (cifra del fabricante). En casa, con el PR de llama.cpp aún sin fusionar, una R9700 con Vulkan da ~27 tok/s.',
+    quality: 'Sin evaluación independiente sólida todavía.',
+    tools: 'llama-diffusion-cli (PR #24423 sin fusionar). No funciona en Ollama ni en LM Studio.',
+    caveats: 'Experimental. Hoy su uso práctico en local es como borrador para decodificación especulativa (DFlash).',
+    sources: ['https://github.com/ggml-org/llama.cpp/pull/24423', 'https://blog.google/innovation-and-ai/technology/developers-tools/diffusion-gemma-faster-text-generation/'],
+  },
+];
+
+window.DATA.speedRecipes = [
+  {
+    id: 'strix', title: 'Strix Halo (Ryzen AI Max+ 395, 128 GB)',
+    intro: 'El ancho de banda (256 GB/s) es el límite: con modelos MoE vuela y con densos grandes se arrastra.',
+    steps: [
+      'Pon la VRAM dedicada en la BIOS al mínimo (~0,5 GB) y deja que el kernel asigne memoria a la GPU.',
+      'Usa un kernel reciente y sube el límite de memoria asignable (abajo). amdgpu.gttsize está obsoleto.',
+      'Usa Vulkan (RADV) para generar y ROCm si procesas prompts largos. Usa siempre -fa 1.',
+      'Elige MoE: Qwen3.6-35B-A3B, gpt-oss-120b o Qwen3-Coder-Next. Para un denso de 27B, activa MTP.',
+      'Mide con llama-bench antes y después de cada cambio: las versiones de llama.cpp suben un 10–25 % cada pocos meses.',
+    ],
+    cmd: '# kernel (GRUB_CMDLINE_LINUX): ~120 GiB para la GPU\nttm.pages_limit=31457280 ttm.page_pool_size=31457280\n\n# MoE (Vulkan)\nllama-server -m Qwen3.6-35B-A3B-Q4_K_M.gguf -ngl 99 -fa 1 -ub 512 -c 65536 --jinja\n\n# Denso + MTP (GGUF con cabezas MTP)\nllama-server -m <Qwen3.6-27B-MTP>.gguf -ngl 99 -fa 1 --spec-type draft-mtp --spec-draft-n-max 2',
+    expect: 'Qwen3.6-35B-A3B: ~77 tok/s (81 con Q4_0). gpt-oss-120b: ~55. Qwen3.6-27B: de ~12 a ~22–25 con MTP.',
+    sources: [SH_BENCH, SH_WIN, 'https://rocm.docs.amd.com/en/latest/how-to/system-optimization/strixhalo.html'],
+  },
+  {
+    id: 'gpu24', title: 'Una GPU de 24 GB (RTX 3090 / 4090)',
+    intro: 'Aquí el ancho de banda sobra: el límite es que el modelo quepa en la VRAM.',
+    steps: [
+      'Si el modelo cabe entero, usa MTP o DFlash con modelos densos (~1,8–2,4×). Con MoE la mejora es pequeña (+20–30 %).',
+      'No uses un modelo borrador separado con MoE: en la prueba medida fue un 73 % más lento.',
+      'Si no cabe, manda los expertos a la RAM con --n-cpu-moe y sube N hasta que entre.',
+      'Para agentes y RAG, guarda y restaura la caché del contexto (slots): pasas de minutos a décimas de segundo por mensaje.',
+    ],
+    cmd: '# MoE entero en VRAM\nllama-server -m Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf -ngl 99 -fa 1 -c 65536 --jinja\n\n# Denso + MTP\nllama-server -m <Qwen3.6-27B-MTP>.gguf -ngl 99 -fa 1 --spec-type draft-mtp --spec-draft-n-max 2\n\n# Modelo mayor que la VRAM\nllama-server -m gpt-oss-120b-mxfp4.gguf -ngl 99 -fa 1 --n-cpu-moe 24 --jinja',
+    expect: 'Qwen3.6-35B-A3B: ~116 tok/s (~145 con MTP o DFlash). Qwen3.6-27B: de ~23 a ~42 con MTP.',
+    sources: [RTX3090_SPEC, MTP_PR, 'https://github.com/ggml-org/llama.cpp/discussions/20572'],
+  },
+  {
+    id: 'mac', title: 'Mac (M4/M5, Mac mini o Studio)',
+    intro: 'Buen ancho de banda y memoria unificada, pero el prompt se procesa despacio.',
+    steps: [
+      'Prueba MLX (mlx-lm o LM Studio con backend MLX) frente a llama.cpp con tu modelo: MLX suele generar ~20 % más rápido.',
+      'Sube el límite de memoria de la GPU para modelos grandes (se pierde al reiniciar).',
+      'MTP con llama.cpp en Mac va más lento: usa herramientas basadas en MLX (1,2–2,2× en las pruebas publicadas) o nada.',
+      'Activa la caché de prompts para agentes: es donde más se nota la lentitud del Mac.',
+    ],
+    cmd: '# Ejemplo para un Mac de 64 GB: deja ~8 GB al sistema\nsudo sysctl iogpu.wired_limit_mb=57344\n\nmlx_lm.server --model mlx-community/<modelo>-4bit --port 8080',
+    expect: 'M3 Ultra: gpt-oss-20b ~115 tok/s y 70B ~14 tok/s (Ollama). Un 27B en un Mac mini: de ~10,5 a ~18 con MTP sobre MLX.',
+    sources: ['https://github.com/geerlingguy/ai-benchmarks', 'https://computingforgeeks.com/ollama-lm-studio-mlx-mac/', 'https://mlx-optiq.com/docs/mtp'],
+  },
+  {
+    id: 'lowpower', title: 'Mini PC de bajo consumo / Raspberry Pi (sólo CPU)',
+    intro: 'Con 20–40 GB/s de ancho de banda, cada GB por token cuenta. Olvida los modelos densos de más de 4B.',
+    steps: [
+      'Usa MoE diminutos o modelos diseñados para el borde: LFM2.5-8B-A1B, Qwen3-30B-A3B en cuantización baja, Qwen3.5 2–4B.',
+      'Para una tarea concreta (domótica, clasificar correo), afina un modelo de 0,3–1B: va a decenas de tok/s en una Pi.',
+      'Ignora la NPU para velocidad: sólo ahorra energía, y no siempre.',
+      'Juntar varias Pis aumenta la memoria disponible, pero apenas la velocidad.',
+    ],
+    cmd: 'llama-server -m LFM2.5-8B-A1B-Q4_K_M.gguf -t 4 -c 8192 --jinja',
+    expect: 'Pi 5: LFM2.5-350M a ~30 tok/s; Qwen3-30B-A3B a ~8. N150: un 3B denso a ~9 tok/s.',
+    sources: ['https://github.com/geerlingguy/ai-benchmarks', 'https://www.liquid.ai/blog/lfm2-5-350m-no-size-left-behind'],
+  },
+];

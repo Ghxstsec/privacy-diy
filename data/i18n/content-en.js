@@ -1,6 +1,12 @@
 /* English editorial content. Same keys and structure as window.CONTENT.es in data/content.js. */
 window.CONTENT = window.CONTENT || {};
 window.CONTENT.en = {
+  speedMyths: [
+    { myth: 'Fine-tuning makes a model run faster.', reality: 'False. Same size, same bytes per token, same speed. What speeds things up is fine-tuning a small model to replace a large one on a specific task, or training a draft for speculative decoding.' },
+    { myth: 'The NPU is faster than the GPU.', reality: 'Almost never. On Strix Halo the NPU is 4–5 times slower than the iGPU, and on Intel it loses too. It is for saving power with small models, and not even that always.' },
+    { myth: 'Combining two mini PCs doubles the speed.', reality: 'Splitting by layers adds memory, not speed (it is usually slower). With tensor parallelism and a very fast link (RDMA over Thunderbolt 5) you gain +20–60 % at most.' },
+    { myth: 'Speculative decoding always gives 2–3×.', reality: 'Only on dense models and predictable tasks (editing code, RAG). On MoE it gives +20–30 %, little on reasoning text, and a separate draft model can be 70 % slower.' },
+  ],
   quantExplainer: `
     <p>Quantizing means storing each model weight with fewer bits. A 32B model in FP16 takes ~64 GB; in Q4_K_M, ~19 GB, with a small loss in quality.</p>
     <p class="font-mono text-slate-200">Memory ≈ params(B) × bpw ÷ 8 + KV cache + ~1 GB</p>

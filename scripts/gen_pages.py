@@ -31,8 +31,8 @@ HEAD = """<!doctype html>
 """
 
 DATA = ["data/hardware.js", "data/models.js", "data/software.js", "data/services.js",
-        "data/vpns.js", "data/agents.js", "data/content.js",
-        "data/i18n/ui.js", "data/i18n/content-en.js", "data/i18n/en/hardware.js", "data/i18n/en/models.js", "data/i18n/en/services.js", "data/i18n/en/agents.js"]
+        "data/vpns.js", "data/agents.js", "data/speed.js", "data/content.js",
+        "data/i18n/ui.js", "data/i18n/content-en.js", "data/i18n/en/hardware.js", "data/i18n/en/models.js", "data/i18n/en/services.js", "data/i18n/en/agents.js", "data/i18n/en/speed.js"]
 CORE = ["assets/js/core.js", "assets/js/layout.js", "assets/js/sections.js"]
 
 def scripts(extra=()):
@@ -89,7 +89,7 @@ PAGES["configurador"] = dict(page="configurator", title="Configurador · privacy
     <div id="cfg" class="pb-10"></div>""", extra=["assets/js/configurator.js"])
 
 PAGES["calculadora"] = dict(page="calculator", title="Calculadora · privacy-diy", body=header("calculator", "Herramienta", "¿Cabe y a qué velocidad?",
-    "Estimación teórica: tok/s ≈ ancho de banda × eficiencia ÷ (parámetros activos × bits ÷ 8), calibrada con benchmarks reales de llama.cpp. En MoE sólo cuentan los parámetros activos. Error típico ±30 %.") + """
+    "Estimación teórica: tok/s ≈ ancho de banda × eficiencia ÷ (parámetros activos × bits ÷ 8), calibrada con benchmarks reales de llama.cpp. En MoE sólo cuentan los parámetros activos. Error típico ±30 %. Sin decodificación especulativa: con MTP o DFlash, los modelos densos pueden ir ~2× más rápido (ver Acelerar).") + """
     <div id="calc" class="card">
       <div class="grid gap-4 md:grid-cols-4">
         <label class="text-sm md:col-span-2"><span data-i18n="calc.model">Modelo</span><select id="calc-model" class="input mt-1"></select></label>
@@ -146,6 +146,18 @@ PAGES["agentes"] = dict(page="agents", title="Agentes · privacy-diy", body=head
     <section id="agent-safety" class="pt-12">
       <h2 class="section-title" data-i18n="agents.safetyTitle">Seguridad: un agente es un programa que ejecuta lo que le digan</h2>
       <div id="agent-safety-out" class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>""")
+
+PAGES["acelerar"] = dict(page="speed", title="Acelerar · privacy-diy", body=header("speed", "Rendimiento", "Cómo sacar más velocidad a tu hardware",
+    "Qué técnicas dan velocidad de verdad en mini PCs, Macs y GPUs, cuánto dan medido y a cambio de qué. Spoiler: el fine-tuning por sí solo no acelera un modelo.") + """
+    <div id="speed-myths" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4"></div>
+    <section id="speed-techniques" class="pt-12">
+      <h2 class="section-title" data-i18n="speed.techTitle">Técnicas y cuánto aportan</h2>
+""" + listblock("speedtech", cls="mt-6") + """
+    </section>
+    <section id="speed-recipes" class="pt-12">
+      <h2 class="section-title" data-i18n="speed.recipesTitle">Recetas por hardware</h2>
+      <div id="speed-recipes-out" class="mt-6 grid gap-6 lg:grid-cols-2"></div>
     </section>""")
 
 PAGES["software"] = dict(title="Software IA · privacy-diy", body=header("software", "Stack", "Software para IA local, RAG, voz e imagen") + """
