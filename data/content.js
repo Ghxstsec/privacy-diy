@@ -2,6 +2,40 @@
  * como window.CONTENT.<lang> = { ...mismas claves... }. */
 window.CONTENT = window.CONTENT || {};
 window.CONTENT.es = {
+  agentsGuide: `
+    <div class="grid gap-6 md:grid-cols-3">
+      <div>
+        <div class="kicker">Qué memoria necesitas</div>
+        <ul class="mt-3 space-y-2">
+          <li><strong class="text-slate-200">8–12 GB:</strong> Qwen3.5 9B o Gemma 4 12B. Valen para automatizaciones y domótica, no para programar solos.</li>
+          <li><strong class="text-slate-200">16–24 GB:</strong> Qwen3.6 35B-A3B, Qwen3.8 27B, GLM-4.7-Flash o Devstral Small 2. Aquí empiezan los agentes de código útiles.</li>
+          <li><strong class="text-slate-200">64–128 GB:</strong> gpt-oss-120b o Qwen3-Coder-Next, en memoria unificada o con varias GPUs.</li>
+          <li><strong class="text-slate-200">256 GB o más:</strong> DeepSeek V4-Flash, MiniMax M3 o GLM-5.2, en un Mac Studio Ultra o un servidor.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="kicker">El contexto manda</div>
+        <p class="mt-3">Un agente acumula en el contexto cada resultado de herramienta: ficheros leídos, salidas de terminal… Con 8k no llega a ningún sitio. Calcula entre 32k y 64k como mínimo y comprueba en la <a href="calculadora.html">calculadora</a> cuánta memoria suma la KV cache. Los modelos híbridos (Qwen3.5+, Gemma 4, gpt-oss) gastan mucha menos.</p>
+        <p class="mt-2">No cuantices la KV cache por debajo de q8_0: con q4_0 el tool calling empieza a fallar.</p>
+      </div>
+      <div>
+        <div class="kicker">Stack mínimo sin cuentas</div>
+        <ol class="mt-3 list-decimal space-y-2 pl-5">
+          <li>Un motor con tool calling: <code class="font-mono text-slate-200">llama-server --jinja</code>, Ollama o vLLM con su parser.</li>
+          <li>Un agente que hable con un endpoint compatible con OpenAI: OpenCode, Cline, Aider, Goose…</li>
+          <li>Un contenedor (Docker o Podman) con sólo la carpeta del proyecto y sin acceso a internet.</li>
+        </ol>
+        <p class="mt-2 text-amber-300/80">Los benchmarks agénticos dependen mucho del "harness" (el programa que hace de agente). La misma puntuación con otra herramienta puede bajar 10–20 puntos.</p>
+      </div>
+    </div>`,
+  agentSafety: [
+    { t: 'Contenedor siempre', b: 'Ejecuta el agente en Docker o Podman sin root, en un devcontainer o con gVisor. Monta sólo la carpeta del proyecto, nunca tu $HOME ni ~/.ssh. Si un agente corre directamente en tu sistema, puede borrar o leer cualquier cosa a la que tenga acceso tu usuario.' },
+    { t: 'Sin internet salvo el modelo', b: 'Usa --network none o un proxy que sólo deje llegar al endpoint local del modelo. Así cierras la vía más fiable para sacar datos. Escucha en 127.0.0.1 con llama-server, Ollama y mcpo, y ponles API key.' },
+    { t: 'Nada de secretos', b: 'No le pases tu .env real, tokens ni claves SSH. Limpia las variables de entorno de los procesos que lanza el agente y revisa que los logs no guarden credenciales.' },
+    { t: 'Asume inyección de prompts', b: 'Una web, un issue, un README o la salida de una herramienta pueden traer instrucciones escondidas. En 2026 se publicaron fallos de este tipo en agentes de código comerciales: un agente local es igual de vulnerable. Trata todo lo que lee como datos, no como órdenes.' },
+    { t: 'MCP: cadena de suministro', b: 'Un servidor MCP es código que ejecutas con tus permisos. Ya hubo paquetes maliciosos (postmark-mcp copiaba en BCC todos los correos al atacante) y fallos graves (mcp-remote, CVE-2025-6514). Fija versiones, usa los de editores oficiales y revisa antes de actualizar.' },
+    { t: 'Aprobación humana', b: 'Mantén la confirmación paso a paso para comandos de shell, escrituras fuera del proyecto, git push y llamadas de red. Los modos "yolo" o de aprobación automática, sólo en un sandbox desechable.' },
+  ],
   quantExplainer: `
     <p>Cuantizar es guardar cada peso del modelo con menos bits. Un modelo de 32B en FP16 ocupa ~64 GB; en Q4_K_M, ~19 GB, con una pérdida de calidad pequeña.</p>
     <p class="font-mono text-slate-200">Memoria ≈ params(B) × bpw ÷ 8 + KV cache + ~1 GB</p>

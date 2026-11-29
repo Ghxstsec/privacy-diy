@@ -312,6 +312,76 @@
     run();
   }
 
+
+  // ---------- agentes ----------
+  function mountAgents() {
+    const C = PD.content();
+    const set = (id, html) => { const e = $(id); if (e && html) e.innerHTML = html; };
+    set('#agents-guide', C.agentsGuide);
+    if (C.agentSafety) set('#agent-safety-out', C.agentSafety.map((a) => `<div class="card"><h3 class="font-semibold">${esc(a.t)}</h3><p class="mt-2 text-sm">${esc(a.b)}</p></div>`).join(''));
+
+    if ($('#agentmodels') && D.agentModels) {
+      const tierOf = (g) => (g <= 16 ? 's' : g <= 32 ? 'm' : g <= 128 ? 'l' : 'xl');
+      const B = D.agentBenchmarks || [];
+      const cell = (m, k) => {
+        const v = m.bench && m.bench[k];
+        if (v == null) return '<td class="text-slate-600">—</td>';
+        const vendor = m.benchSrc && m.benchSrc[k] === 'vendor';
+        return `<td class="whitespace-nowrap font-mono">${esc(v)}${vendor ? ` <span class="text-[10px] text-amber-300/80" title="${esc(t('agents.vendor'))}">${esc(t('agents.vendorShort'))}</span>` : ''}</td>`;
+      };
+      PD.mountList({
+        root: '#agentmodels',
+        items: D.agentModels,
+        placeholder: t('agents.search'),
+        fields: (m) => [m.name, m.dev, m.kind, tv(m.kind), f('agentModels', m, 'note'), m.license].join(' '),
+        filters: [
+          { key: 'mem', label: t('f.memory'), values: [{ value: 's', label: '≤ 16 GB' }, { value: 'm', label: '17–32 GB' }, { value: 'l', label: '33–128 GB' }, { value: 'xl', label: '> 128 GB' }], match: (m, v) => tierOf(m.mem) === v },
+          { key: 'kind', label: t('f.type'), values: [...new Set(D.agentModels.map((m) => m.kind))], match: (m, v) => m.kind === v },
+        ],
+        sort: (a, b) => a.mem - b.mem,
+        render: (items) => `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>${esc(t('th.model'))}</th><th>${esc(t('th.params'))}</th><th>${esc(t('agents.minMem'))}</th>${B.map((b) => `<th title="${esc(PD.tr('agentBenchmarks', b.id, 'desc', b.desc))}">${esc(b.label)}</th>`).join('')}<th>${esc(t('th.notes'))}</th></tr></thead><tbody>${items
+          .map((m) => `<tr><td>${PD.extLink(m.url, m.name, 'font-medium')}<div class="text-xs text-slate-500">${esc(m.dev)} · ${esc(f('agentModels', m, 'license'))}</div><div class="mt-1"><span class="chip">${esc(tv(m.kind))}</span></div></td>
+            <td class="whitespace-nowrap font-mono">${m.params}B${m.active ? ` <span class="text-slate-500">(${m.active}B)</span>` : ''}</td>
+            <td class="whitespace-nowrap font-mono">${m.mem} GB${m.modelRef ? `<div><a class="text-xs" href="calculadora.html?lang=${PD.lang}&model=${esc(m.modelRef)}">${esc(t('agents.calc'))} →</a></div>` : ''}</td>
+            ${B.map((b) => cell(m, b.id)).join('')}
+            <td class="max-w-sm text-xs">${esc(f('agentModels', m, 'note'))}<div class="mt-1">${PD.sources(m.sources)}</div></td></tr>`)
+          .join('')}</tbody></table></div>
+          <dl class="mt-4 grid gap-x-4 gap-y-1 text-xs text-slate-500 sm:grid-cols-2">${B.map((b) => `<div><dt class="inline font-semibold text-slate-300">${esc(b.label)}</dt>: <dd class="inline">${esc(PD.tr('agentBenchmarks', b.id, 'desc', b.desc))}</dd></div>`).join('')}</dl>`,
+      });
+    }
+
+    const rt = $('#agent-runtimes-out');
+    if (rt && D.agentRuntimes) {
+      rt.innerHTML = `<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>${esc(t('agents.engine'))}</th><th>${esc(t('agents.howTo'))}</th><th>${esc(t('agents.families'))}</th><th>${esc(t('agents.caveats'))}</th></tr></thead><tbody>${D.agentRuntimes
+        .map((r) => `<tr><td>${PD.extLink(r.url, r.name, 'font-medium')}</td><td class="font-mono text-xs text-slate-200">${esc(r.howto)}</td><td class="text-xs">${esc(f('agentRuntimes', r, 'families'))}</td><td class="text-xs">${esc(f('agentRuntimes', r, 'caveats'))}${r.sources ? `<div class="mt-1">${PD.sources(r.sources)}</div>` : ''}</td></tr>`)
+        .join('')}</tbody></table></div>`;
+    }
+
+    if ($('#agenttools') && D.agentTools) {
+      const cats = [...new Set(D.agentTools.map((x) => x.cat))];
+      const localBadge = (l) => `<span class="${l === 'yes' ? 'badge-ok' : l === 'caveat' ? 'badge-warn' : 'badge-bad'}">${esc(t('agents.local.' + l))}</span>`;
+      PD.mountList({
+        root: '#agenttools',
+        items: D.agentTools,
+        placeholder: t('agents.toolsSearch'),
+        fields: (x) => [x.name, x.cat, tv(x.cat), f('agentTools', x, 'note'), f('agentTools', x, 'telemetry'), x.license].join(' '),
+        filters: [
+          { key: 'cat', label: t('f.category'), values: cats, match: (x, v) => x.cat === v },
+          { key: 'loc', label: t('f.privacy'), values: [{ value: 'yes', label: t('agents.local.yes') }], match: (x) => x.local === 'yes' },
+        ],
+        render: (items) => `<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${items
+          .map((x) => `<article class="card flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2"><h3 class="font-semibold">${PD.extLink(x.url, x.name, 'text-slate-100')}</h3>${localBadge(x.local)}</div>
+            <p class="text-sm">${esc(f('agentTools', x, 'note'))}</p>
+            ${x.telemetry ? `<p class="text-xs text-slate-400"><span class="text-slate-500">${esc(t('agents.telemetry'))}:</span> ${esc(f('agentTools', x, 'telemetry'))}</p>` : ''}
+            <div class="mt-auto flex flex-wrap items-center gap-1 pt-1"><span class="chip">${esc(tv(x.cat))}</span><span class="chip">${esc(f('agentTools', x, 'license'))}</span>${x.repo ? PD.extLink(x.repo, t('code'), 'chip') : ''}</div>
+            ${x.sources ? `<div>${PD.sources(x.sources)}</div>` : ''}
+          </article>`)
+          .join('')}</div>`,
+      });
+    }
+  }
+
   // ---------- contenido editorial ----------
   function renderContent() {
     const C = PD.content();
@@ -331,13 +401,13 @@
     if (!el) return;
     const counts = {
       builds: (D.builds || []).length, configurator: (D.components || []).length, calculator: (D.hwProfiles || []).length, models: (D.models || []).length,
-      software: (D.software || []).length, selfhost: (D.selfhosted || []).length, nokyc: (D.nokyc || []).length, vpn: (D.vpns || []).length, opsec: (PD.content().anon || []).length,
+      agents: (D.agentModels || []).length, software: (D.software || []).length, selfhost: (D.selfhosted || []).length, nokyc: (D.nokyc || []).length, vpn: (D.vpns || []).length, opsec: (PD.content().anon || []).length,
     };
     const card = (p) => `<a href="${PD.href(p.file)}" class="card group flex flex-col gap-2 transition hover:border-acid-500 hover:no-underline">
         <div class="flex items-baseline justify-between gap-2"><h3 class="font-semibold text-slate-100 group-hover:text-acid-400">${esc(t('nav.' + p.id))}</h3><span class="font-mono text-xs text-slate-500">${counts[p.id] ?? ''}</span></div>
         <p class="text-sm text-slate-400">${esc(t('hub.' + p.id))}</p></a>`;
     el.innerHTML = ['ai', 'privacy']
-      .map((g) => `<div><h2 class="kicker">${esc(t('nav.group.' + g))}</h2><div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-${g === 'ai' ? 5 : 4}">${PD.PAGES.filter((p) => p.group === g).map(card).join('')}</div></div>`)
+      .map((g) => `<div><h2 class="kicker">${esc(t('nav.group.' + g))}</h2><div class="mt-3 grid gap-4 sm:grid-cols-2 ${g === 'ai' ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}">${PD.PAGES.filter((p) => p.group === g).map(card).join('')}</div></div>`)
       .join('');
     const fb = $('#home-builds');
     if (fb && D.builds) {
@@ -364,6 +434,7 @@
   mountSelfhosted();
   mountServices();
   mountVPNs();
+  mountAgents();
   // Si la URL trae #ancla, desplazarse una vez renderizado el contenido
   if (location.hash) { const tgt = document.getElementById(location.hash.slice(1)); if (tgt) tgt.scrollIntoView(); }
 })();

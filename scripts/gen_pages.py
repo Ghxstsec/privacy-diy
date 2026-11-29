@@ -31,8 +31,8 @@ HEAD = """<!doctype html>
 """
 
 DATA = ["data/hardware.js", "data/models.js", "data/software.js", "data/services.js",
-        "data/vpns.js", "data/content.js",
-        "data/i18n/ui.js", "data/i18n/content-en.js", "data/i18n/en/hardware.js", "data/i18n/en/models.js", "data/i18n/en/services.js"]
+        "data/vpns.js", "data/agents.js", "data/content.js",
+        "data/i18n/ui.js", "data/i18n/content-en.js", "data/i18n/en/hardware.js", "data/i18n/en/models.js", "data/i18n/en/services.js", "data/i18n/en/agents.js"]
 CORE = ["assets/js/core.js", "assets/js/layout.js", "assets/js/sections.js"]
 
 def scripts(extra=()):
@@ -123,6 +123,29 @@ PAGES["modelos"] = dict(page="models", title="Modelos · privacy-diy", body=head
 """ + listblock("uncensored", primary=False) + """
         </div>
       </div>
+    </section>""")
+
+PAGES["agentes"] = dict(page="agents", title="Agentes · privacy-diy", body=header("agents", "Agentes", "Modelos y herramientas para agentes locales",
+    "Un agente es un LLM que llama a herramientas (terminal, navegador, ficheros, APIs) en bucle hasta acabar una tarea. Para eso no basta con que el modelo sea listo: tiene que seguir el formato de llamada a herramientas sin fallos durante decenas de pasos.") + """
+    <div id="agents-guide" class="card text-sm"></div>
+    <section id="agent-models" class="pt-12">
+      <h2 class="section-title" data-i18n="agents.modelsTitle">Modelos con buen uso de herramientas</h2>
+      <p class="mt-2 max-w-3xl text-slate-400" data-i18n="agents.modelsIntro">Puntuaciones publicadas en benchmarks agénticos. Las marcadas "fabricante" no tienen confirmación independiente. Más alto es mejor; compara siempre dentro de la misma columna.</p>
+      <div class="card mt-6">
+""" + listblock("agentmodels") + """
+      </div>
+    </section>
+    <section id="agent-runtimes" class="pt-12">
+      <h2 class="section-title" data-i18n="agents.runtimesTitle">Soporte de tool calling por motor</h2>
+      <div id="agent-runtimes-out" class="card mt-6"></div>
+    </section>
+    <section id="agent-tools" class="pt-12">
+      <h2 class="section-title" data-i18n="agents.toolsTitle">Software de agentes que funciona en local</h2>
+""" + listblock("agenttools", primary=False, cls="mt-6") + """
+    </section>
+    <section id="agent-safety" class="pt-12">
+      <h2 class="section-title" data-i18n="agents.safetyTitle">Seguridad: un agente es un programa que ejecuta lo que le digan</h2>
+      <div id="agent-safety-out" class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
     </section>""")
 
 PAGES["software"] = dict(title="Software IA · privacy-diy", body=header("software", "Stack", "Software para IA local, RAG, voz e imagen") + """
