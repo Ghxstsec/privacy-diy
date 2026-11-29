@@ -9,6 +9,7 @@ window.DATA.software = [
   { name: 'SGLang', url: 'https://github.com/sgl-project/sglang', cat: 'Motor', license: 'Apache 2.0', offline: true, note: 'Alternativa a vLLM. En DGX Spark es ~13 % más rápido que llama.cpp.' },
   { name: 'ExLlamaV3 + TabbyAPI', url: 'https://github.com/turboderp-org/exllamav3', cat: 'Motor', license: 'MIT', offline: true, note: 'Formato EXL3: la mejor calidad por bit entre 2 y 4 bpw. Sólo NVIDIA.' },
   { name: 'mlx-lm', url: 'https://github.com/ml-explore/mlx-lm', cat: 'Motor', license: 'MIT', offline: true, note: 'Para Mac: suele ir más rápido que GGUF en Apple Silicon.' },
+  { name: 'Halogen', url: 'https://github.com/peonist-ai/halogen-flash-server', cat: 'Motor', license: 'Propietaria (gratis, binario cerrado)', offline: false, note: 'Motor hecho sólo para Strix Halo y unos pocos modelos (Qwen3.8-Flash-Next, Qwen3.8-27B). Según sus autores va 2–3× más rápido que llama.cpp. Su licencia promete cero telemetría y ninguna conexión saliente, pero el código no se puede auditar: ejecútalo con --network none.' },
   { name: 'KoboldCpp', url: 'https://github.com/LostRuins/koboldcpp', cat: 'Motor', license: 'AGPL-3.0', offline: true, note: 'Un solo ejecutable con LLM, imagen y voz. Popular para rol y escritura.' },
   // Interfaces
   { name: 'Open WebUI', url: 'https://github.com/open-webui/open-webui', cat: 'Interfaz', license: 'BSD-3 + cláusula de marca', offline: true, note: 'Un ChatGPT en casa con RAG, búsqueda web (SearXNG), voz y multiusuario. Ojo: su licencia ya no es OSI, aunque sigue siendo gratis para uso propio.' },

@@ -88,3 +88,10 @@ Object.assign(window.I18N_DATA.en, {
     'Heretic': { note: 'Automatic abliteration of any model on your own hardware.' },
   },
 });
+
+Object.assign(window.I18N_DATA.en.software, {
+  Halogen: {
+    note: 'Engine built only for Strix Halo and a few models (Qwen3.8-Flash-Next, Qwen3.8-27B). Its authors say it is 2–3× faster than llama.cpp. Its licence promises zero telemetry and no outbound connections, but the code cannot be audited: run it with --network none.',
+    license: 'Proprietary (free, closed binary)',
+  },
+});
