@@ -200,8 +200,9 @@ Object.assign(window.I18N_DATA.en, {
         'Use Vulkan (RADV) for generation and ROCm if you process long prompts. Always use -fa 1.',
         'Choose MoE: Qwen3.6-35B-A3B, gpt-oss-120b or Qwen3-Coder-Next. For a dense 27B, enable MTP.',
         'Measure with llama-bench before and after every change: llama.cpp releases gain 10–25 % every few months.',
+        'If you use Qwen3.8 (27B or Flash-Next), try Halogen: a closed engine built only for Strix Halo, 2–3× faster than llama.cpp according to its authors. Check the numbers yourself and run it without network access.',
       ],
-      expect: 'Qwen3.6-35B-A3B: ~77 tok/s (81 with Q4_0). gpt-oss-120b: ~55. Qwen3.6-27B: from ~12 to ~22–25 with MTP.',
+      expect: 'Qwen3.6-35B-A3B: ~77 tok/s (81 with Q4_0). gpt-oss-120b: ~55. Qwen3.6-27B: from ~12 to ~22–25 with MTP. With Halogen (vendor figures): Qwen3.8-27B ~38, Qwen3.8-Flash-Next 70–100.',
     },
     'gpu24': {
       title: 'A 24 GB GPU (RTX 3090 / 4090)',
@@ -247,3 +248,14 @@ for (const [id, cmd] of Object.entries({
 })) {
   window.I18N_DATA.en.speedRecipes[id] = Object.assign(window.I18N_DATA.en.speedRecipes[id] || {}, { cmd });
 }
+
+Object.assign(window.I18N_DATA.en.speedTechniques, {
+  halogen: {
+    name: 'Purpose-built engines: Halogen (Strix Halo)',
+    what: 'An inference engine written only for one GPU (Strix Halo, gfx1151) and a handful of specific models: its own HIP kernels, speculative decoding (MTP head, DFlash2 and prompt lookup) and its own quantization. This is what is behind "custom-designed models" that run much faster on the same mini PC. GMKtec promotes it.',
+    speedup: 'Vendor figures, no independent benchmark. Qwen3.8-27B: 37.9 tok/s with drafting vs 15.1 without; in llama.cpp the community measures ~12 tok/s (22–23 with MTP). Qwen3.8-Flash-Next: 100 tok/s for code and 70 for prose, with prompt processing at ~1,800–2,000 tok/s even at 131K context. GMKtec publishes ~75 vs ~23 tok/s for llama.cpp on its EVO-X5 Pro (chip and settings unverified).',
+    quality: 'According to the vendor, identical to greedy decoding with the full model. Uses its own quantization (~4.2 bpw for Flash-Next).',
+    tools: 'podman run --device /dev/kfd --device /dev/dri … ghcr.io/peonist-ai/halogen-flash-server:0.21.0 (OpenAI-compatible API on port 8731). Also via Harbor.',
+    caveats: 'Closed binary (proprietary licence from Peonist, LLC): you cannot audit it. Its licence says it does no telemetry, no licence checks and no outbound connections except downloading weights if you ask it to; still, after downloading, run it with --network none. Only works on Strix Halo with 128 GB and only with the models it supports (Qwen3.8-Flash-Next, Qwen3.8-27B, and in preview Flint and Inkling-2-Mini). The API has no authentication by default (use HALOGEN_API_KEY).',
+  },
+});
