@@ -382,6 +382,62 @@
     }
   }
 
+
+  // ---------- acelerar ----------
+  function mountSpeed() {
+    const C = PD.content();
+    const my = $('#speed-myths');
+    if (my && C.speedMyths) {
+      my.innerHTML = C.speedMyths
+        .map((m) => `<div class="card flex flex-col gap-2"><div class="text-xs font-semibold uppercase tracking-wide text-rose-400">${esc(t('speed.myth'))}</div><p class="font-semibold text-slate-100">${esc(m.myth)}</p>
+          <div class="text-xs font-semibold uppercase tracking-wide text-emerald-400">${esc(t('speed.reality'))}</div><p class="text-sm">${esc(m.reality)}</p></div>`)
+        .join('');
+    }
+    if ($('#speedtech') && D.speedTechniques) {
+      const hws = [...new Set(D.speedTechniques.flatMap((x) => x.hw))];
+      const gainCls = { alta: 'badge-ok', media: 'badge-info', baja: 'badge-warn', capacidad: 'chip' };
+      PD.mountList({
+        root: '#speedtech',
+        items: D.speedTechniques,
+        placeholder: t('speed.search'),
+        fields: (x) => ['name', 'what', 'speedup', 'tools', 'quality', 'caveats'].map((k) => f('speedTechniques', x, k)).concat([x.name, x.cat, tv(x.cat), ...x.hw.map(tv)]).join(' '),
+        filters: [
+          { key: 'cat', label: t('f.category'), values: [...new Set(D.speedTechniques.map((x) => x.cat))], match: (x, v) => x.cat === v },
+          { key: 'hw', label: t('th.hardware'), values: hws, match: (x, v) => x.hw.includes(v) },
+          { key: 'gain', label: t('speed.gain'), values: ['alta', 'media', 'baja', 'capacidad'].map((v) => ({ value: v, label: t('speed.gain.' + v) })), match: (x, v) => x.gain === v },
+        ],
+        render: (items) => `<div class="grid gap-4 lg:grid-cols-2">${items
+          .map((x) => `<article class="card flex flex-col gap-2" id="tec-${esc(x.id)}">
+            <div class="flex items-start justify-between gap-2"><h3 class="text-lg font-semibold text-slate-100">${esc(f('speedTechniques', x, 'name'))}</h3><span class="${gainCls[x.gain] || 'chip'} whitespace-nowrap">${esc(t('speed.gain.' + x.gain))}</span></div>
+            <div class="flex flex-wrap gap-1"><span class="chip">${esc(tv(x.cat))}</span>${x.hw.map((h) => `<span class="chip">${esc(tv(h))}</span>`).join('')}</div>
+            <p class="text-sm">${esc(f('speedTechniques', x, 'what'))}</p>
+            <dl class="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm">
+              <dt class="text-slate-500">${esc(t('speed.measured'))}</dt><dd class="text-slate-100">${esc(f('speedTechniques', x, 'speedup'))}</dd>
+              <dt class="text-slate-500">${esc(t('speed.quality'))}</dt><dd>${esc(f('speedTechniques', x, 'quality'))}</dd>
+              <dt class="text-slate-500">${esc(t('speed.tools'))}</dt><dd class="font-mono text-xs text-slate-200">${esc(f('speedTechniques', x, 'tools'))}</dd>
+            </dl>
+            ${f('speedTechniques', x, 'caveats') ? `<p class="text-xs text-amber-300/80">⚠ ${esc(f('speedTechniques', x, 'caveats'))}</p>` : ''}
+            <div class="mt-auto pt-1">${PD.sources(x.sources)}</div>
+          </article>`)
+          .join('')}</div>`,
+      });
+    }
+    const rc = $('#speed-recipes-out');
+    if (rc && D.speedRecipes) {
+      rc.innerHTML = D.speedRecipes
+        .map((r) => {
+          const steps = PD.tr('speedRecipes', r.id, 'steps', r.steps) || [];
+          return `<article class="card flex flex-col gap-3" id="receta-${esc(r.id)}"><h3 class="text-lg font-semibold text-slate-100">${esc(f('speedRecipes', r, 'title'))}</h3>
+            <p class="text-sm text-slate-400">${esc(f('speedRecipes', r, 'intro'))}</p>
+            <ol class="list-decimal space-y-2 pl-5 text-sm">${steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+            ${r.cmd ? `<pre class="overflow-x-auto rounded-lg border border-ink-700 bg-ink-950 p-3 font-mono text-xs text-slate-200">${esc(r.cmd)}</pre>` : ''}
+            <p class="text-sm"><span class="text-slate-500">${esc(t('speed.expect'))}:</span> <span class="text-slate-100">${esc(f('speedRecipes', r, 'expect'))}</span></p>
+            <div class="mt-auto">${PD.sources(r.sources)}</div></article>`;
+        })
+        .join('');
+    }
+  }
+
   // ---------- contenido editorial ----------
   function renderContent() {
     const C = PD.content();
@@ -401,13 +457,13 @@
     if (!el) return;
     const counts = {
       builds: (D.builds || []).length, configurator: (D.components || []).length, calculator: (D.hwProfiles || []).length, models: (D.models || []).length,
-      agents: (D.agentModels || []).length, software: (D.software || []).length, selfhost: (D.selfhosted || []).length, nokyc: (D.nokyc || []).length, vpn: (D.vpns || []).length, opsec: (PD.content().anon || []).length,
+      agents: (D.agentModels || []).length, speed: (D.speedTechniques || []).length, software: (D.software || []).length, selfhost: (D.selfhosted || []).length, nokyc: (D.nokyc || []).length, vpn: (D.vpns || []).length, opsec: (PD.content().anon || []).length,
     };
     const card = (p) => `<a href="${PD.href(p.file)}" class="card group flex flex-col gap-2 transition hover:border-acid-500 hover:no-underline">
         <div class="flex items-baseline justify-between gap-2"><h3 class="font-semibold text-slate-100 group-hover:text-acid-400">${esc(t('nav.' + p.id))}</h3><span class="font-mono text-xs text-slate-500">${counts[p.id] ?? ''}</span></div>
         <p class="text-sm text-slate-400">${esc(t('hub.' + p.id))}</p></a>`;
     el.innerHTML = ['ai', 'privacy']
-      .map((g) => `<div><h2 class="kicker">${esc(t('nav.group.' + g))}</h2><div class="mt-3 grid gap-4 sm:grid-cols-2 ${g === 'ai' ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}">${PD.PAGES.filter((p) => p.group === g).map(card).join('')}</div></div>`)
+      .map((g) => `<div><h2 class="kicker">${esc(t('nav.group.' + g))}</h2><div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${PD.PAGES.filter((p) => p.group === g).map(card).join('')}</div></div>`)
       .join('');
     const fb = $('#home-builds');
     if (fb && D.builds) {
@@ -435,6 +491,7 @@
   mountServices();
   mountVPNs();
   mountAgents();
+  mountSpeed();
   // Si la URL trae #ancla, desplazarse una vez renderizado el contenido
   if (location.hash) { const tgt = document.getElementById(location.hash.slice(1)); if (tgt) tgt.scrollIntoView(); }
 })();

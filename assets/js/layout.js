@@ -9,6 +9,7 @@
     { id: 'calculator', file: 'calculadora.html', group: 'ai' },
     { id: 'models', file: 'modelos.html', group: 'ai' },
     { id: 'agents', file: 'agentes.html', group: 'ai' },
+    { id: 'speed', file: 'acelerar.html', group: 'ai' },
     { id: 'software', file: 'software.html', group: 'ai' },
     { id: 'selfhost', file: 'selfhost.html', group: 'privacy' },
     { id: 'nokyc', file: 'sin-kyc.html', group: 'privacy' },
