@@ -47,6 +47,9 @@ Object.assign(window.I18N_DATA.en, {
     'kimi-k26': { notes: 'Server hardware. On a 512 GB M5 Ultra, only with 1–2-bit quantization.', release: 'Apr 2026 (unverified)', license: 'Modified MIT' },
     'mistral-large4': { notes: 'Server hardware.', release: 'Oct 2026 (unverified)' },
     'deepseek-v4-pro': { notes: 'Server hardware.', release: 'Apr 2026 (unverified)' },
+    'antares-1b': { notes: 'Specialized in locating known vulnerabilities inside a repository (VLoc Bench: 0.209, above GLM-5.2). Very lightweight; not for chatting. There is a 350M version, and a 3B one has been announced.', release: 'Jul 2026' },
+    'deephat-v1-7b': { notes: 'Based on Qwen2.5-Coder-7B, uncensored and geared toward offensive security. No independent benchmarks. Versions V2/V3 (30B) appear to be proprietary.', release: '2025', license: 'Apache 2.0 + WRN clause' },
+    'foundation-sec-8b-r': { notes: 'Reasoning model for defense: SOC, threat intelligence, alert analysis. Cisco says it matches Llama-3.3-70B on cybersecurity benchmarks. It is tuned to refuse harmful uses.', release: 'Jan 2026', license: 'Derived from Llama 3.1 (unverified)' },
   },
   uncensored: {
     'Huihui Qwen3.6 27B abliterated': { note: 'The most popular option for 24 GB.' },
@@ -58,6 +61,7 @@ Object.assign(window.I18N_DATA.en, {
     'Hermes 4.3 36B': { note: '512K context.' },
     'Dolphin Mistral 24B Venice Edition': { note: 'An Eric Hartford classic. We haven\'t found a 2026 version.' },
     'mlabonne abliterated (Llama 3.1 8B, Gemma 3)': { note: 'Author of the go-to guide on abliteration.' },
+    'DeepHat V1 7B': { note: 'Successor to WhiteRabbitNeo: uncensored and geared toward offensive security. Small and without independent benchmarks.' },
   },
   software: {
     'llama.cpp': { note: 'The foundation of almost everything. Works with CUDA, ROCm, Vulkan, Metal and CPU, and includes an OpenAI API-compatible llama-server. Use --n-cpu-moe to offload experts to RAM.' },
