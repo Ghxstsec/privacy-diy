@@ -430,7 +430,7 @@
           return `<article class="card flex flex-col gap-3" id="receta-${esc(r.id)}"><h3 class="text-lg font-semibold text-slate-100">${esc(f('speedRecipes', r, 'title'))}</h3>
             <p class="text-sm text-slate-400">${esc(f('speedRecipes', r, 'intro'))}</p>
             <ol class="list-decimal space-y-2 pl-5 text-sm">${steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
-            ${r.cmd ? `<pre class="overflow-x-auto rounded-lg border border-ink-700 bg-ink-950 p-3 font-mono text-xs text-slate-200">${esc(r.cmd)}</pre>` : ''}
+            ${r.cmd ? `<pre class="overflow-x-auto rounded-lg border border-ink-700 bg-ink-950 p-3 font-mono text-xs text-slate-200">${esc(f('speedRecipes', r, 'cmd'))}</pre>` : ''}
             <p class="text-sm"><span class="text-slate-500">${esc(t('speed.expect'))}:</span> <span class="text-slate-100">${esc(f('speedRecipes', r, 'expect'))}</span></p>
             <div class="mt-auto">${PD.sources(r.sources)}</div></article>`;
         })
