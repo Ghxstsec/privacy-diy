@@ -70,7 +70,8 @@ Object.assign(window.I18N_DATA.en, {
 
   hwProfiles: {
     'cpu-ddr5': { name: 'CPU only · 64 GB DDR5' },
-    'strix-128': { name: 'Ryzen AI Max+ 395 · 128 GB unified' },
+    'strix-64': { name: 'GMKtec EVO-X2 · Strix Halo · 64 GB unified' },
+    'strix-128': { name: 'GMKtec EVO-X2 · Strix Halo · 128 GB unified' },
     'spark': { name: 'DGX Spark · 128 GB unified' },
   },
 
