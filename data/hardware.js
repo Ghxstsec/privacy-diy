@@ -96,6 +96,7 @@ window.DATA.hwProfiles = [
   { id: 'cpu-ddr5', name: 'Sólo CPU · 64 GB DDR5', fastGB: 58, fastBW: 85, eff: 0.6, unified: true, cpu: true },
   { id: 'n150', name: 'Mini PC N150 · 16 GB (homelab)', fastGB: 12, fastBW: 38, eff: 0.6, unified: true, cpu: true },
   { id: 'e-3060', name: 'RTX 3060 12 GB + 32 GB DDR4', fastGB: 12, fastBW: 360, slowGB: 32, slowBW: 51, eff: 0.7 },
+  { id: 'neo-x1-pro', name: 'GMKtec NEO-X1 Pro · RTX 5070 12 GB + 64 GB DDR5', fastGB: 12, fastBW: 672, slowGB: 64, slowBW: 85, eff: 0.7 },
   { id: 'b-5060ti', name: 'RTX 5060 Ti 16 GB + 32 GB DDR4', fastGB: 16, fastBW: 448, slowGB: 32, slowBW: 51, eff: 0.7 },
   { id: 'rx9070xt', name: 'RX 9070 XT 16 GB + 32 GB', fastGB: 16, fastBW: 640, slowGB: 32, slowBW: 85, eff: 0.65 },
   { id: 'm-3090', name: 'RTX 3090 24 GB + 32 GB DDR5', fastGB: 24, fastBW: 936, slowGB: 32, slowBW: 85, eff: 0.7 },
