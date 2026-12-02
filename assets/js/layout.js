@@ -67,6 +67,7 @@
       <div class="mx-auto max-w-7xl space-y-3 px-4 text-center">
         <nav class="flex flex-wrap justify-center gap-2">${links}</nav>
         <p>${esc(t('footer.privacy'))} · ${esc(t('footer.updated'))} <span data-updated></span></p>
+        <p>${esc(t('footer.star'))} <a href="https://github.com/Ghxstsec/privacy-diy" target="_blank" rel="noopener noreferrer">github.com/Ghxstsec/privacy-diy</a></p>
         <p>${esc(t('footer.legal'))}</p>
       </div></footer>`;
   }
